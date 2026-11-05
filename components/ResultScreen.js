@@ -23,6 +23,7 @@ import ShareCard from "./ShareCard";
 import VintageCompare from "./VintageCompare";
 import NearbyPlaces from "./NearbyPlaces";
 import SakenowaCard from "./SakenowaCard";
+import JapanPriceCard from "./JapanPriceCard";
 import CommunityRating from "./CommunityRating";
 
 // 판매처 조회 — 히어로의 대표 이미지와 구매 정보 카드가 같은 결과를 쓴다.
@@ -1013,6 +1014,8 @@ export default function ResultScreen({
     })(),
     // 일본 현지 평가 — 사케에만 있고, 맞춘 술에만 붙는다
     sakenowa: <SakenowaCard info={r.sakenowa} />,
+    // 일본 현지 가격 · 구매처 — 사케 중 찾은 술에만 붙는다
+    japan: <JapanPriceCard info={r.japan} />,
     cellar: (
       <CellarActions result={r} thumb={thumb} onToast={onToast} onChanged={onCellarChanged} />
     ),

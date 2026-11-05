@@ -1594,6 +1594,16 @@ body:has(.timer-bubble) .to-top {
 .sake-rank b { font-size: 15px; color: var(--gold); font-weight: 700; }
 .sake-rank span { font-size: 11.5px; color: var(--ink-dim); }
 
+/* 일본 현지가 — 한국 판매가와 섞이지 않게 엔화 그대로, 참고로 적는다 */
+.jp-name { margin-bottom: 8px; font-size: 13px; color: var(--ink-dim); line-height: 1.6; }
+.jp-row {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px;
+  padding: 9px 0; border-top: 1px solid var(--line-soft);
+  font-size: 12px; color: var(--ink-dim);
+}
+.jp-row b { font-size: 17px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+.jp-row a { color: inherit; text-decoration: underline; }
+
 .sake-flavor { display: flex; flex-direction: column; gap: 9px; }
 .sake-axis { display: grid; grid-template-columns: 58px 1fr; align-items: center; gap: 10px; }
 .sake-axis-name { font-size: 12.5px; color: var(--ink-dim); }
