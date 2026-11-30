@@ -1,15 +1,15 @@
 import { NextResponse } from "next/server";
 import { callClaude, hasApiKey, deepSearchAllowed } from "@/lib/claude";
-import { lookupCatalog, saveCatalog, catalogNameIndex } from "@/lib/catalog";
-import { findLooseMatch } from "@/lib/match";
+import { lookupCatalog, saveCatalog, resolveLabel } from "@/lib/catalog";
 import { identifyEnabled, identifyLabel } from "@/lib/identify";
 import { linkBarcode, normalizeBarcode, isValidBarcode } from "@/lib/barcode";
 import { DEMOS } from "@/lib/demos";
 
-// Vercel 무료(Hobby) 플랜의 서버리스 함수 상한이 60초다.
-// 웹 검색 OFF 기본 설정에서는 스캔이 ~30초라 여유가 있지만,
-// "최신 정보 더 찾기"(약 3분)는 Pro 플랜(최대 300초)이 필요하다.
-export const maxDuration = 60;
+// 함수 실행 상한 — 플랜 상한보다 이 값이 먼저 걸린다(넘기면 504 FUNCTION_INVOCATION_TIMEOUT).
+// 2026-11-30 60 → 300: Pro 플랜을 쓰고 있고(Fluid compute 기준 기본 300초 · 최대 800초, Vercel 문서 2026-08-24),
+// 사진 분석을 Opus 5.5 로 올리면서 본 분석이 60초를 넘을 수 있어서. 60 은 Hobby 를 가정하던 때의 값이다.
+// (웹 검색 OFF 에서 Sonnet 5 스캔은 ~30초, "최신 정보 더 찾기"는 약 3분)
+export const maxDuration = 300;
 export const runtime = "nodejs";
 
 let demoCursor = 0;
@@ -55,19 +55,15 @@ export async function POST(request) {
         identified = await identifyLabel(image);
         identifyUsage = identified.usage;
         if (identified.readable && identified.name && (identified.confidence ?? 0) >= 70) {
-          let hit = await lookupCatalog(identified.name, identified.vintage);
-
-          // 판독된 표기가 DB 표기와 조금 다를 때 — 토큰 겹침으로 한 번 더 찾는다.
+          // 한글 이름 그대로 → 라벨의 원어 이름 → 한글 이름 느슨하게 (lib/catalog.js resolveLabel, 2026-11-30).
+          // 한글 표기가 DB 와 조금만 달라도(군트룸/군트럼) 본 분석으로 새거나 다른 술에 붙던 것을 원어 이름이 잡는다.
           // (결과 화면을 채워야 하므로 뼈대(stub)는 제외)
-          if (!hit) {
-            const index = (await catalogNameIndex()).filter((d) => d.tier !== "stub");
-            const loose = findLooseMatch(identified.name, index);
-            if (loose) hit = await lookupCatalog(loose.candidate.name, loose.candidate.vintage);
-          }
+          const found = await resolveLabel(identified);
+          const hit = found ? await lookupCatalog(found.name, found.vintage) : null;
 
           if (hit) {
             console.log(
-              `[analyze] 카탈로그 적중: ${identified.name} (판독 ${identifyUsage.inputTokens}+${identifyUsage.outputTokens} 토큰)`
+              `[analyze] 카탈로그 적중(${found.how}): ${identified.name}${identified.original ? ` / ${identified.original}` : ""} (판독 ${identifyUsage.inputTokens}+${identifyUsage.outputTokens} 토큰)`
             );
             return NextResponse.json({
               demo: false,
