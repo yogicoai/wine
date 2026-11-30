@@ -7,8 +7,9 @@ import Thumb from "./Thumb";
 import { catOf } from "@/lib/cats";
 import Flag from "./Flag";
 import { drinkWindowState, cellarValue, priceTrend, priceStats, targetSuggestions } from "@/lib/cellar";
-import { t, fmtWon } from "@/lib/i18n";
+import { t, fmtWon, fmtWonBand } from "@/lib/i18n";
 import { LIVE_PRICE } from "@/lib/features";
+import { PRICE_BAND_ONLY } from "@/lib/appProfile";
 
 const TABS = [
   { key: "have", label: t("보유") },
@@ -24,9 +25,10 @@ export default function CellarScreen({ data, onOpen, onReload, onToast }) {
   const [editing, setEditing] = useState(null); // 목표가 입력 중인 항목 id
   const [targetInput, setTargetInput] = useState("");
 
-  // 화면 진입 시 특가 확인 (오래된 항목만 조회하므로 API 부담 적음)
+  // 화면 진입 시 특가 확인 (오래된 항목만 조회하므로 API 부담 적음).
+  // 와인 앱(PRICE_BAND_ONLY)은 특가 알림(판매처 링크 · 원 단위 값)을 보이지 않으므로 묻지도 않는다
   useEffect(() => {
-    if (noDb || !items.length) return;
+    if (noDb || !items.length || PRICE_BAND_ONLY) return;
     let alive = true;
     setChecking(true);
     fetch("/api/cellar/deals", { method: "POST" })
@@ -118,7 +120,7 @@ export default function CellarScreen({ data, onOpen, onReload, onToast }) {
   return (
     <div className="result">
       {/* 특가 알림 */}
-      {deals.length > 0 && (
+      {!PRICE_BAND_ONLY && deals.length > 0 && (
         <div className="card deal-card">
           <div className="card-title">{t("특가 알림")}</div>
           {deals.map((d) => (
@@ -293,7 +295,7 @@ export default function CellarScreen({ data, onOpen, onReload, onToast }) {
                   {it.rating && <span className="badge gold">{"★".repeat(it.rating)}</span>}
                   {it.notes?.length > 0 && <span className="badge">{t("노트 {n}", { n: it.notes.length })}</span>}
                   {it.priceLast && (
-                    <span className="badge">{t("최저 {n}", { n: fmtWon(it.priceLast) })}</span>
+                    <span className="badge">{PRICE_BAND_ONLY ? fmtWonBand(it.priceLast) : t("최저 {n}", { n: fmtWon(it.priceLast) })}</span>
                   )}
                 </div>
               </div>

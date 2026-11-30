@@ -11,8 +11,8 @@ import { gearFor } from "@/lib/gear";
 import Flag from "./Flag";
 import useActiveTimers from "./useActiveTimer";
 import { startTimer, clearTimer, progressOf, formatRemain } from "@/lib/timer";
-import { t, fmtWon } from "@/lib/i18n";
-import { LAYOUT, kindBottle } from "@/lib/appProfile";
+import { t, fmtWon, fmtWonBand, fmtWonBandRange } from "@/lib/i18n";
+import { LAYOUT, kindBottle, PRICE_BAND_ONLY } from "@/lib/appProfile";
 import Radar from "./Radar";
 import CatIcon from "./CatIcon";
 import CellarActions from "./CellarActions";
@@ -882,7 +882,8 @@ export default function ResultScreen({
     price: (() => {
       const band = bandOf(r.priceTier || r.priceBand);
       const info = r.priceInfo;
-      const money = priceLabel(info);
+      // 와인 앱은 조사해 둔 시세 범위도 같은 눈금("4~6만원대")으로 낮춘다(PRICE_BAND_ONLY, 2026-11-30)
+      const money = PRICE_BAND_ONLY ? (info ? fmtWonBandRange(info.krwLow, info.krwHigh) : null) : priceLabel(info);
       // 지금 실제로 팔리는 값. 있으면 이것이 답이고, 추정 범위는 물러난다.
       // "8~12만원 · 추정치"보다 "103,000원 · 지금 팔리는 값"이 언제나 낫다.
       // 보통 가격(매장 값의 가운데)이 있으면 그것을 크게 — 가장 싼 한 곳은 튀는 값일 수 있다(2026-10-29)
@@ -902,13 +903,15 @@ export default function ResultScreen({
               정가에 가깝고, 그것을 최저가라고 하면 실제로 살 때 더 싼 곳을
               놓치게 만든다. */}
           <div className="card-title">
-            {typical ? (shop.channel === "cross" ? t("해외직구 보통 가격") : t("보통 가격")) : live ? (shop.verified ? t("최저가") : t("판매가")) : estimateOnly ? t("예상 가격대") : t("시세")}
+            {PRICE_BAND_ONLY
+              ? live && shop.channel === "cross" ? t("해외직구 가격대") : estimateOnly ? t("예상 가격대") : t("가격대")
+              : typical ? (shop.channel === "cross" ? t("해외직구 보통 가격") : t("보통 가격")) : live ? (shop.verified ? t("최저가") : t("판매가")) : estimateOnly ? t("예상 가격대") : t("시세")}
           </div>
           <div className="price-line">
-            {/* 실제 값 → 조사해 둔 시장가 → 대역 순으로 물러선다 */}
+            {/* 실제 값 → 조사해 둔 시장가 → 대역 순으로 물러선다. 와인 앱은 실제 값도 "3만원대"까지만 */}
             <div className="price-val">
               {live
-                ? fmtWon(live)
+                ? PRICE_BAND_ONLY ? fmtWonBand(live) : fmtWon(live)
                 : money || r.priceRange || (band ? t(band.label) : t("정보 없음"))}
             </div>
             {/* 실제 값에는 별점을 붙이지 않는다. 추정이 아니라 확인된 값이다 */}
@@ -918,8 +921,18 @@ export default function ResultScreen({
               </div>
             )}
           </div>
-          {/* 무엇을 기준으로 한 값인지 밝힌다 — 밝히지 않은 숫자는 믿을 수 없는 숫자다 */}
-          {live && (
+          {/* 무엇을 기준으로 한 값인지 밝힌다 — 밝히지 않은 숫자는 믿을 수 없는 숫자다.
+              와인 앱은 몇 곳의 값인지만 — 가장 싼 곳의 값은 보이지 않는다 */}
+          {live && PRICE_BAND_ONLY && (
+            <div className="price-basis">
+              {shop.channel === "cross"
+                ? t("해외직구 판매처 {n}곳 기준 · 관세·배송 별도일 수 있음", { n: shop.sampled || 1 })
+                : (shop.sampled || 1) > 1
+                  ? t("전국 {n}곳 판매가 기준 · 매장과 시기에 따라 다릅니다", { n: shop.sampled })
+                  : t("판매처 한 곳의 값 기준 · 매장과 시기에 따라 다릅니다")}
+            </div>
+          )}
+          {live && !PRICE_BAND_ONLY && (
             <div className="price-basis">
               {typical
                 ? [
@@ -945,10 +958,10 @@ export default function ResultScreen({
               않는다. 이력은 사람이 열어 볼 때마다 하루 한 점씩 쌓이므로, 이 그래프는
               쓰이면서 저절로 자란다. 없는 그래프 자리를 비워 두지 않는 편이 낫다.
               이력은 가장 싼 곳 값으로 쌓인다 — 보통 가격을 크게 쓸 때는 선이 무엇인지 밝힌다 */}
-          {live && typical && priceTrend({ priceHistory: shop.history }) && (
+          {live && !PRICE_BAND_ONLY && typical && priceTrend({ priceHistory: shop.history }) && (
             <div className="price-basis">{t("선은 가장 싼 곳 값의 움직임")}</div>
           )}
-          {live && <Sparkline trend={priceTrend({ priceHistory: shop.history })} />}
+          {live && !PRICE_BAND_ONLY && <Sparkline trend={priceTrend({ priceHistory: shop.history })} />}
           {/* 실제 값이 있어도 조사해 둔 범위를 함께 두면 "싼 편인가"를 가늠할 수 있다 */}
           {live && money && (
             <div className="price-basis">
@@ -1019,7 +1032,8 @@ export default function ResultScreen({
     cellar: (
       <CellarActions result={r} thumb={thumb} onToast={onToast} onChanged={onCellarChanged} />
     ),
-    buy: <PurchaseCard shop={shop} />,
+    // 판매처 목록 · 링크 · 원 단위 값이 전부인 카드라 와인 앱(PRICE_BAND_ONLY)에서는 통째로 뺀다 — 가격대는 위 price 조각이 말한다
+    buy: !PRICE_BAND_ONLY && <PurchaseCard shop={shop} />,
     // 온라인으로는 살 수 없는 술이라(전통주 제외) "근처에서 마실 곳"이 실질적인 답이다
     nearby: <NearbyPlaces category={r.category} name={r.name} />,
     vintage: <VintageCompare name={r.name} keyword={r.searchKeyword} currentVintage={r.vintage} />,
