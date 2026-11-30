@@ -4,11 +4,12 @@ import { readWineList, enrichWineList, sortByValue } from "@/lib/wineList";
 import { recordWanted } from "@/lib/wanted";
 
 export const runtime = "nodejs";
-export const maxDuration = 60;
+// 2026-11-30 60 → 300 — 메뉴판 읽기도 Opus 5.5 로 올라가 60초가 빠듯할 수 있다(Pro 플랜, app/api/analyze 와 같은 이유)
+export const maxDuration = 300;
 
 // 와인 리스트 한 장 → 항목별 대조 결과
 //
-// 비용은 저비용 모델 1회뿐이다. 항목이 10개든 30개든 호출 수는 그대로다.
+// 비용은 판독 모델(IDENTIFY_MODEL) 1회뿐이다. 항목이 10개든 30개든 호출 수는 그대로다.
 // 대조(카탈로그·평점)와 시세는 AI를 쓰지 않는다.
 export async function POST(request) {
   try {

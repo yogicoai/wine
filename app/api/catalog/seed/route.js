@@ -88,8 +88,8 @@ export async function POST(request) {
     requests: fresh.map((item, i) => ({
       custom_id: `seed-${i}`,
       params: {
-        model: env("CLAUDE_MODEL", "claude-sonnet-5"),
-        max_tokens: 8000,
+        model: env("CLAUDE_MODEL", "claude-opus-5-5"),
+        max_tokens: 16000, // Opus 5.5 는 생각이 늘 켜져 있고 그 토큰도 상한에 들어간다(2026-11-30)
         system: SYSTEM_PROMPT,
         messages: [{ role: "user", content: userPromptByName(item.name) }],
       },
@@ -173,7 +173,7 @@ export async function GET(request) {
       result.seedName = nameByCustomId.get(row.custom_id) || null;
       const ok = await saveCatalog(result, {
         usedWeb: false,
-        model: env("CLAUDE_MODEL", "claude-sonnet-5"),
+        model: env("CLAUDE_MODEL", "claude-opus-5-5"),
         source: "seed",
       });
       ok ? ingested++ : failed++;
