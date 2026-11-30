@@ -2,8 +2,8 @@
 import { useState } from "react";
 import CatIcon from "./CatIcon";
 import Flag from "./Flag";
-import { t, fmtWon } from "@/lib/i18n";
-import { DEFAULT_CATEGORY } from "@/lib/appProfile";
+import { t, fmtWon, fmtWonBand } from "@/lib/i18n";
+import { DEFAULT_CATEGORY, PRICE_BAND_ONLY } from "@/lib/appProfile";
 import { catOf } from "@/lib/cats";
 
 // 메뉴가 ÷ 시중 최저가 = 배수. 와인은 통상 2~3배가 관행이다.
@@ -169,7 +169,7 @@ export default function WineListScreen({ data, onOpen, onRescan }) {
                     <span className="wl-dim">{t("DB에 없음")}</span>
                   )}
                   {it.market && (
-                    <span className="wl-dim">{t("시중 {n}", { n: fmtWon(it.market) })}</span>
+                    <span className="wl-dim">{t("시중 {n}", { n: PRICE_BAND_ONLY ? fmtWonBand(it.market) : fmtWon(it.market) })}</span>
                   )}
                 </div>
               </div>

@@ -1,7 +1,7 @@
 "use client";
 import { PRICE_BANDS } from "@/lib/curation";
-import { APP, kindBottle } from "@/lib/appProfile";
-import { t, fmtWon } from "@/lib/i18n";
+import { APP, kindBottle, PRICE_BAND_ONLY } from "@/lib/appProfile";
+import { t, fmtWon, fmtWonBand } from "@/lib/i18n";
 
 // 술 카드 — 위스키 렌즈 WhiskyCard 와 같은 모양(밝은 디자인: 와인 · 사케).
 // 그 술 색이 옅게 깔린 판 위에 병, 아래에 이름 · 종류 · 보통 가격(데일리샷 매장 값의 가운데, 없으면 가격대) · 별점(데일리샷).
@@ -28,7 +28,8 @@ export default function WineCard({ item, rank = null, onOpen }) {
       <span className="wcard-meta">
         {[
           kindLabel(item) && t(kindLabel(item)),
-          item.price ? `${item.priceChannel === "cross" ? t("직구") + " " : ""}${fmtWon(item.price)}` : item.priceBand && t(bandLabel(item.priceBand)),
+          // 와인 앱은 "3만원대"까지만(PRICE_BAND_ONLY)
+          item.price ? `${item.priceChannel === "cross" ? t("직구") + " " : ""}${PRICE_BAND_ONLY ? fmtWonBand(item.price) : fmtWon(item.price)}` : item.priceBand && t(bandLabel(item.priceBand)),
         ].filter(Boolean).join(" · ")}
       </span>
       {item.rating ? (
