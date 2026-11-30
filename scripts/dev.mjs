@@ -37,7 +37,9 @@ const env = {
   NEXT_DIST_DIR: `.next-${app}`,
 };
 
-const args = mode === "build" ? ["build"] : [mode, "-p", port];
+// webpack 으로 — Turbopack 이 next/font/google 의 일본어 글꼴 주소를 못 읽는다("queries have exactly one entry").
+// 11-18 Vercel 빌드가 먼저 깨졌고(package.json build 에 --webpack, d294a53), 11-30 에는 로컬 개발 서버도 같은 오류로 홈이 뜨지 않았다.
+const args = mode === "build" ? ["build", "--webpack"] : mode === "dev" ? ["dev", "--webpack", "-p", port] : [mode, "-p", port];
 const where = mode === "build" ? "" : ` → http://localhost:${port}`;
 console.log(`▸ ${PROFILES[app].name} (${app}) ${mode}${where}`);
 
