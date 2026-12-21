@@ -37,8 +37,6 @@ const env = {
   NEXT_PUBLIC_APP: app,
   // 빌드 폴더를 나눠야 앱을 동시에 띄울 수 있다 (next.config.mjs 가 받아 쓴다)
   NEXT_DIST_DIR: `.next-${app}`,
-  // 보틀렌즈는 제 DB(bottle)를 쓴다(2026-12-21). .env.local 의 MONGODB_DB 는 와인 · 사케와 자료 스크립트가 쓰는 winelens 라 여기서 덮는다
-  ...(app === "bottle" ? { MONGODB_DB: "bottle" } : {}),
 };
 
 // webpack 으로 — Turbopack 이 next/font/google 의 일본어 글꼴 주소를 못 읽는다("queries have exactly one entry").

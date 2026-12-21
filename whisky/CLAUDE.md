@@ -17,8 +17,8 @@
 
 - 레이아웃(글꼴 · CSS)이 와인 · 사케와 따로라, 두 쪽을 오갈 때는 페이지를 새로 연다.
 - 라벨 찍기는 한 곳(`/?go=capture` → `/api/analyze`)으로 모았다. 위스키로 읽히면 `lib/whiskyLink.js` 가 `whisky/lib/match.js` 로 고른 뒤 `/whisky/<id>` 로 보낸다. 옛 `/scan` 은 그리로 넘긴다.
-- DB 는 둘이다. 술 정보 · 셀러 · 기록은 `bottle`(MONGODB_DB), 위스키 회원 · 게시판 · 배너 · 약관은 `whiskylens`(WHISKY_MONGODB_DB).
-- `bottle` 은 2026-12-21 사용자 결정으로 운영 와인 · 사케의 `winelens` 와 나눈 것이다. 술 자료(`catalog` · `dailyshot`)만 복사했고 기록은 비워 시작했다(`scripts/db-copy.mjs --to-db`). `.env.local` 의 MONGODB_DB 는 `winelens` 로 두고, 보틀렌즈를 띄울 때만 `scripts/dev.mjs` 가 `bottle` 로 바꾼다. **자료를 고치는 스크립트는 두 DB 에 각각 돌린다**(`MONGODB_DB=bottle node --env-file=.env.local scripts/...`).
+- DB 는 둘이다. 술 정보 · 셀러 · 기록은 `bottle`(이름은 `lib/apps/bottle.js` 의 `db` — MONGODB_DB 는 보지 않는다), 위스키 회원 · 게시판 · 배너 · 약관은 `whiskylens`(WHISKY_MONGODB_DB).
+- `bottle` 은 2026-12-21 사용자 결정으로 운영 와인 · 사케의 `winelens` 와 나눈 것이다. 술 자료(`catalog` · `dailyshot`)만 복사했고 기록은 비워 시작했다(`scripts/db-copy.mjs --to-db`). `.env.local` 의 MONGODB_DB 는 와인 · 사케와 자료 스크립트가 쓰는 `winelens` 로 둔다. **자료를 고치는 스크립트는 두 DB 에 각각 돌린다**(`MONGODB_DB=bottle node --env-file=.env.local scripts/...`).
 
 ## 정해진 것
 
