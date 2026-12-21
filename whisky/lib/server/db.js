@@ -1,4 +1,4 @@
-// MongoDB — 위스키 렌즈 전용 데이터베이스(WHISKY_MONGODB_DB, 기본 whiskylens — MONGODB_DB 는 와인 · 사케의 winelens 를 가리킨다).
+// MongoDB — 위스키 렌즈 전용 데이터베이스(WHISKY_MONGODB_DB, 기본 whiskylens — MONGODB_DB 는 술 정보 · 셀러가 있는 bottle 을 가리킨다).
 // 보틀 렌즈와 같은 Atlas 클러스터(무료 등급)에 따로 만든 데이터베이스라, 보틀 렌즈 운영 데이터(winelens)와 섞이지 않는다.
 // 서버에서만 쓴다. 개발 중 파일을 고쳐 다시 불러와도 접속이 쌓이지 않게 하나를 globalThis 에 둔다.
 //
