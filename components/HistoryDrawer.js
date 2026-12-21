@@ -22,7 +22,7 @@ export default function HistoryDrawer({ open, sessions, noDb, onClose, onOpenSes
         )}
         {!sessions.length && !noDb && (
           <div className="empty-state">
-            <img src="/icons/cat/wine.png" alt="" />
+            <Icon name="glass" size={54} stroke={1} />
             <b>{t("아직 스캔 기록이 없습니다")}</b>
             <span>{t("첫 번째 술을 찍어 보세요.")}</span>
           </div>

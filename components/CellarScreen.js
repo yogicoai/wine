@@ -6,6 +6,7 @@ import Sparkline from "./Sparkline";
 import Thumb from "./Thumb";
 import { catOf } from "@/lib/cats";
 import Flag from "./Flag";
+import Icon from "./Icon";
 import { drinkWindowState, cellarValue, priceTrend, priceStats, targetSuggestions } from "@/lib/cellar";
 import { t, fmtWon, fmtWonBand } from "@/lib/i18n";
 import { LIVE_PRICE } from "@/lib/features";
@@ -257,7 +258,7 @@ export default function CellarScreen({ data, onOpen, onReload, onToast }) {
       {/* 목록 */}
       {!list.length && (
         <div className="empty-state">
-          <img src={`/icons/cat/${tab === "wish" ? "sake" : tab === "drunk" ? "brandy" : "wine"}.png`} alt="" />
+          <Icon name={tab === "have" ? "bottle" : "glass"} size={54} stroke={1} />
           <b>
             {tab === "have" && t("보유 중인 술이 없습니다")}
             {tab === "wish" && t("위시리스트가 비어 있습니다")}

@@ -29,7 +29,7 @@ export default function Thumb({
 
   if (!src || dead) {
     if (fallback === "none") return null;
-    const bottle = kindBottle(kind);
+    const bottle = kindBottle(kind && { category, ...kind });
     if (bottle) return <img className={`${className} is-generic`} src={bottle} alt="" loading="lazy" />;
     return (
       <div className={className}>

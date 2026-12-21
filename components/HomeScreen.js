@@ -5,6 +5,7 @@ import WineCard, { liquidOf, bandText } from "./WineCard";
 import KindRail from "./KindRail";
 import { lightOf, kindBottle, PRICE_BAND_ONLY, ESTIMATE_ONLY } from "@/lib/appProfile";
 import { PRICE_BANDS } from "@/lib/curation";
+import { season } from "@/lib/season";
 import { t, fmtWon, fmtWonBand } from "@/lib/i18n";
 
 // 홈 — 위스키 렌즈 홈(바탕화면 whisky 저장소 app/page.js)과 같은 구성(2026-10-29 클라이언트 요구: "똑같이").
@@ -17,6 +18,7 @@ import { t, fmtWon, fmtWonBand } from "@/lib/i18n";
 export default function HomeScreen({ onOpen, onBrowse, onSearch, onQuiz, cat = null }) {
   const L = lightOf(cat);
   const H = L?.home || {};
+  const banner = H.banners?.[season()];
   const [data, setData] = useState(null);
 
   useEffect(() => {
@@ -130,11 +132,11 @@ export default function HomeScreen({ onOpen, onBrowse, onSearch, onQuiz, cat = n
         )}
       </div>
 
-      {H.banner && (
+      {banner && (
         <div className="banners">
-          <button className="banner tone-sky" onClick={() => onBrowse({ kind: H.banner.term })}>
-            <strong>{t(H.banner.title)}</strong>
-            <span>{t(H.banner.body)}</span>
+          <button className="banner tone-sky" onClick={() => onBrowse({ kind: banner.term })}>
+            <strong>{t(banner.title)}</strong>
+            <span>{t(banner.body)}</span>
             <span className="banner-go">{t("자세히")} ›</span>
           </button>
         </div>

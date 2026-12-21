@@ -958,6 +958,7 @@ body:has(.cap-live) .timer-bubble {
 /* 비어 있는 화면 — 엠블럼으로 톤을 유지한다 */
 .empty-state { text-align: center; padding: 52px 20px; }
 .empty-state img { width: 54px; margin: 0 auto 16px; opacity: 0.3; }
+.empty-state svg { display: block; margin: 0 auto 16px; color: var(--gold); opacity: 0.5; }
 .empty-state b {
   display: block; font-family: var(--font-s); font-size: 14.5px;
   font-weight: 600; color: var(--ink); margin-bottom: 6px;

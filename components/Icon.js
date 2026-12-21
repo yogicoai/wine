@@ -116,8 +116,9 @@ const PATHS = {
   ),
 };
 
-export default function Icon({ name, size = 20, stroke = 1.6, className }) {
-  const path = name === "glass" ? VESSELS[viewCategory() || APP.key] || PATHS.glass : PATHS[name];
+// vessel — 지금 보는 술과 상관없이 그 술의 잔을 그린다(목록에 여러 술이 섞여 있을 때, CatIcon)
+export default function Icon({ name, size = 20, stroke = 1.6, className, vessel }) {
+  const path = name === "glass" ? VESSELS[vessel || viewCategory() || APP.key] || PATHS.glass : PATHS[name];
   if (!path) return null;
   return (
     <svg

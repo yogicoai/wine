@@ -40,6 +40,8 @@ html[data-ui="light"] {
 }
 
 html[data-ui="light"], [data-ui="light"] body { background: #ffffff; background-image: none; }
+/* 낱말 중간에서 줄을 바꾸지 않는다("온/도" · "포/트") — 위스키 화면과 같다. 띄어쓰기 없는 긴 이름은 칸을 넘기 전에 꺾는다 */
+[data-ui="light"] body { word-break: keep-all; overflow-wrap: anywhere; }
 [data-ui="light"] body::before, [data-ui="light"] body::after { display: none; }
 
 /* ── 머리말 — 마크는 흰 바탕용(테두리가 검은 렌즈)이라 섞기(screen)를 끈다. 켜 두면 흰 바탕에서 마크가 사라진다 */
@@ -48,6 +50,7 @@ html[data-ui="light"], [data-ui="light"] body { background: #ffffff; background-
 /* 영문 글자 로고(img_b.png)는 검은 바탕용 흰 글자라 흰 바탕에서는 뒤집어 진한 글자로 보이게 한다 */
 [data-ui="light"] .brand-word { mix-blend-mode: normal; filter: invert(1) brightness(0.18); }
 [data-ui="light"] .scan-empty .brand-emblem { opacity: 0.85; }
+[data-ui="light"] .bottle-mark { mix-blend-mode: normal; } /* 보틀렌즈 마크는 테 밖이 투명하다 */
 
 /* ── 머리말 — 앱 이름은 굵은 고딕, 강조 글자는 앱 색 */
 [data-ui="light"] .hdr-logo { font-size: 22px; font-weight: 700; letter-spacing: -0.03em; }
@@ -219,9 +222,9 @@ html[data-ui="light"], [data-ui="light"] body { background: #ffffff; background-
 .kind-section { margin-top: 26px; }
 .kind-head { font-size: 19px; font-weight: 700; letter-spacing: -0.03em; }
 .kind-rail {
-  display: flex; gap: 12px; overflow-x: auto; margin: 12px -18px 0; padding: 2px 18px 8px;
+  display: flex; gap: 12px; overflow-x: auto; margin: 12px -16px 0; padding: 2px 16px 8px;
   scrollbar-width: none; overscroll-behavior-x: contain; scroll-snap-type: x proximity;
-  scroll-padding-inline: 18px; /* 멈춤 위치도 여백을 지킨다 — 없으면 첫 카드가 화면 끝에 붙는다 */
+  scroll-padding-inline: 16px; /* 멈춤 위치도 여백을 지킨다 — 없으면 첫 카드가 화면 끝에 붙는다 */
 }
 .kind-rail::-webkit-scrollbar { display: none; }
 .kind-card {
@@ -257,9 +260,9 @@ html[data-ui="light"] {
   --wrap: 480px; /* 가운데 칸 폭 — 넓은 화면에서 커진다(태블릿 760 · PC 1120, 위스키 렌즈와 같은 값) */
   --nav-h: 60px; /* 위에 붙어 있는 줄의 높이 — 폰 · 태블릿은 이름 줄(.topbar), PC 는 위쪽 메뉴. 붙는 칩 줄이 그 아래에 선다 */
 }
-/* 옆 여백은 폰에서도 18px 고정 — 작은 폰 규칙(globals.css, 14px)을 따르면 옆으로 넘기는 줄(-18px)이 화면 밖으로 4px 삐져 가로로 흔들린다.
+/* 옆 여백은 폰에서도 16px 고정(위스키 화면과 같은 값) — 작은 폰 규칙(globals.css, 14px)을 따르면 옆으로 넘기는 줄(-16px)이 화면 밖으로 2px 삐져 가로로 흔들린다.
  * 위 여백은 이름 줄이 맨 위에 붙도록 0 */
-[data-ui="light"] .app { max-width: var(--wrap); padding-top: 0; padding-left: 18px; padding-right: 18px; }
+[data-ui="light"] .app { max-width: var(--wrap); padding-top: 0; padding-left: 16px; padding-right: 16px; }
 [data-ui="light"] :is(.bt, .bt-head, .bt-rank button, .banner, .wcard, .link-more, .search-link, .home-count, .home-me, .sorts button, .chips .chip, .more-btn) {
   font-family: var(--font-b); text-align: left; cursor: pointer;
 }
@@ -281,7 +284,7 @@ html[data-ui="light"] {
  * 내려 읽어도 맨 위에 붙어 있고, 뒤 내용이 비치는 흰 유리. PC 는 위쪽 메뉴 줄이 로고를 들고 있어 숨긴다 */
 .topbar {
   position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 4px; height: var(--nav-h);
-  margin: 0 -18px; padding: 0 18px;
+  margin: 0 -16px; padding: 0 16px;
   background: rgba(255, 255, 255, 0.88); -webkit-backdrop-filter: blur(16px) saturate(1.6); backdrop-filter: blur(16px) saturate(1.6);
 }
 .topbar-brand { display: inline-flex; align-items: center; gap: 8px; margin-right: auto; padding: 6px 0; border: 0; background: none; cursor: pointer; }
@@ -290,7 +293,7 @@ html[data-ui="light"] {
 .topbar .home-me { width: 40px; height: 40px; }
 
 /* 홈 위 — 몇 종 알약 · 큰 제목(로고 · 내 정보는 위쪽 이름 줄) */
-.home-word { font-size: 21px; font-weight: 800; line-height: 1; white-space: nowrap; color: var(--ink); }
+.home-word { font-size: 20px; font-weight: 800; line-height: 1; white-space: nowrap; color: var(--ink); }
 .home-word b { font-weight: 500; color: var(--gold-hi); }
 .home-me { position: relative; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--tile); color: var(--ink); }
 .home-me.has-dot::after { content: ""; position: absolute; top: 8px; right: 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 2px #fff; }
@@ -328,7 +331,7 @@ button.bt:active { transform: scale(0.98); }
 .bt-go { position: absolute; right: 14px; top: 13px; color: var(--ink-2); }
 /* 온도 칸 — "16~18℃"는 위스키 "1:3"보다 길어 칸 폭을 넘는다. 칸 폭(cqi)에 맞춰 줄인다 */
 .bt-ratio { grid-area: ratio; justify-content: space-between; container-type: inline-size; }
-[data-ui="light"] .bt-ratio .bt-big { font-size: min(68px, 26cqi); }
+[data-ui="light"] .bt-ratio .bt-big { font-size: min(68px, 22.5cqi); }
 .bt-big { display: block; margin-top: 4px; font-size: 34px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .bt-ratio small { display: block; margin-top: 6px; font-size: 13px; font-weight: 700; line-height: 1.35; color: var(--ink-2); }
 .bt-golden { grid-area: golden; }
@@ -372,7 +375,7 @@ button.bt:active { transform: scale(0.98); }
 [data-ui="light"] .chips .chip.is-on { background: var(--ink); color: #ffffff; }
 .sticky-chips {
   position: sticky; top: var(--nav-h); z-index: 5; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
-  margin: 6px -18px 0; padding: 10px 18px 14px; background: linear-gradient(#ffffff 74%, rgba(255, 255, 255, 0));
+  margin: 6px -16px 0; padding: 10px 16px 14px; background: linear-gradient(#ffffff 74%, rgba(255, 255, 255, 0));
 }
 .sticky-chips::-webkit-scrollbar { display: none; }
 .sticky-chips .chip { flex: none; }
@@ -390,8 +393,8 @@ button.bt:active { transform: scale(0.98); }
 @container (min-width: 600px) { .wgrid-home { grid-template-columns: repeat(4, minmax(0, 1fr)); } .wgrid-home > :nth-child(n + 7) { display: flex; } }
 .rail {
   display: grid; grid-auto-flow: column; grid-auto-columns: minmax(140px, 42%); gap: 12px;
-  overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 18px;
-  margin: 12px -18px 0; padding: 4px 18px 18px; scrollbar-width: none;
+  overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 16px;
+  margin: 12px -16px 0; padding: 4px 16px 18px; scrollbar-width: none;
 }
 .rail::-webkit-scrollbar { display: none; }
 .rail > * { scroll-snap-align: start; }
@@ -559,15 +562,25 @@ button.bt:active { transform: scale(0.98); }
 /* ── 보틀렌즈(2026-12-21) — 술 고르기 줄과 세 술이 함께 나오는 홈(components/BottleHome.js) */
 .cat-tabs { margin: 4px 0 18px; }
 .cat-tabs.page-narrow { margin: 4px auto 18px; } /* 찾기 — PC 에서 가운데 좁은 본문과 줄을 맞춘다 */
+/* 위스키 화면(whisky/components/CatTabs.js)의 같은 줄과 글자 자리 · 고른 칩 모양을 똑같이 — 오갈 때 튀지 않게 */
+[data-ui="light"] .cat-tabs .chip { letter-spacing: 0 !important; }
+[data-ui="light"] .cat-tabs .chip.is-on { box-shadow: 0 8px 18px -10px rgba(29, 27, 24, 0.6); }
 .topbar-brand { text-decoration: none; color: inherit; }
 @media (min-width: 1080px) { .topbar.topbar-solo { display: flex; } } /* 이용 안내 — PC 위쪽 메뉴가 없는 화면 */
-.bh-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 18px 0 22px; }
+
+/* 첫 화면 — 큰 제목 옆에 세 술 그림, 아래에 두 단추 */
+.bh-hero { display: grid; grid-template-columns: minmax(0, 1fr) clamp(112px, 41vw, 160px); column-gap: 6px; align-items: center; margin-bottom: 22px; }
+.bh-hero .home-title { margin: 6px 0 12px; white-space: nowrap; }
+.bh-hero .lead { margin: 0; font-size: 14.5px; word-break: keep-all; text-wrap: balance; }
+.bh-hero-art { width: 100%; height: auto; }
+.bh-acts { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
 .bh-acts .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+
 .bh-today { display: grid; gap: 12px; }
 .bh-card { overflow: hidden; border-radius: 24px; background: var(--cc); }
 .bh-card button { width: 100%; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
 .bh-head { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 14px 18px 4px; }
-.bh-head strong { font-size: 20px; font-weight: 800; letter-spacing: -0.03em; }
+.bh-head strong { font-size: 20px; font-weight: 700; letter-spacing: -0.03em; }
 .bh-head span { margin-right: auto; color: var(--ink-dim); font-size: 13.5px; font-weight: 600; }
 .bh-pick { display: grid; grid-template-columns: 92px minmax(0, 1fr); align-items: center; gap: 14px; padding: 6px 18px 16px; }
 .bh-pick img { width: 92px; height: 124px; object-fit: contain; mix-blend-mode: multiply; }
@@ -579,11 +592,154 @@ button.bt:active { transform: scale(0.98); }
 .bh-wait > i { width: 92px; height: 124px; border-radius: 16px; }
 .bh-wait span i { width: 46%; height: 13px; }
 .bh-wait span i + i { width: 78%; height: 18px; }
+
+/* 겨울 판(11~2월) — 데워 마시는 세 가지. 폰은 사진 위쪽 빈 바탕에 제목, 그 아래 세 줄. 넓은 화면은 사진 왼쪽 빈 바탕에 모두 얹는다 */
+.bh-warm { position: relative; overflow: hidden; margin-top: 32px; border-radius: 28px; background: #ece2da; }
+.bh-warm picture { position: relative; display: block; }
+.bh-warm picture::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 56px; background: linear-gradient(rgba(236, 226, 218, 0), #ece2da); } /* 사진 끝과 판 색 사이 이음새 */
+.bh-warm img { display: block; width: 100%; aspect-ratio: 960 / 850; object-fit: cover; object-position: 50% 0; }
+.bh-warm small { font-size: 13px; font-weight: 700; color: var(--gold-hi); }
+.bh-warm h2 { margin: 2px 0 0; font-size: 21px; font-weight: 700; letter-spacing: -0.03em !important; }
+.bh-warm-copy > small, .bh-warm-copy > h2 { position: absolute; left: 18px; z-index: 1; }
+.bh-warm-copy > small { top: 16px; }
+.bh-warm-copy > h2 { top: 34px; }
+.bh-warm ul { display: grid; gap: 8px; margin: 0; padding: 10px; list-style: none; }
+.bh-warm button {
+  display: flex; align-items: center; gap: 4px; width: 100%; padding: 12px 10px 12px 16px; border: 0; border-radius: 18px;
+  background: rgba(255, 255, 255, 0.82); color: var(--ink); font: inherit; text-align: left; cursor: pointer;
+}
+.bh-warm button > span { flex: 1; min-width: 0; font-size: 13px; line-height: 1.5; color: var(--ink-2); word-break: keep-all; }
+.bh-warm button b { display: block; font-size: 15.5px; font-weight: 700; color: var(--ink); }
+.bh-warm button em { flex: none; margin-left: 6px; font-size: 13px; font-style: normal; font-weight: 700; color: var(--ink-dim); }
+.bh-warm button svg { flex: none; color: var(--ink-3); }
+
 @media (min-width: 720px) {
-  .bh-acts { max-width: 440px; }
+  .bh-hero { grid-template-columns: minmax(0, 1fr) 300px; grid-template-rows: 1fr auto; column-gap: 24px; margin-bottom: 26px; }
+  .bh-hero-copy { align-self: end; }
+  .bh-hero .lead { font-size: 16px; }
+  .bh-hero-art { grid-column: 2; grid-row: 1 / span 2; }
+  .bh-acts { grid-column: 1; max-width: 400px; margin: 22px 0 18px; }
   .bh-today { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .bh-pick { grid-template-columns: 1fr; justify-items: start; }
   .bh-pick img { width: 100%; height: 190px; }
   .bh-wait > i { width: 100%; height: 190px; }
   .bh-wait span { width: 100%; }
+
+  .bh-warm { display: flex; min-height: 400px; }
+  .bh-warm picture { position: absolute; inset: 0; }
+  .bh-warm picture::after { display: none; }
+  .bh-warm img { height: 100%; aspect-ratio: auto; object-position: 100% 72%; }
+  .bh-warm-copy { position: relative; align-self: center; width: 40%; padding: 24px 0 24px 20px; }
+  .bh-warm-copy > small, .bh-warm-copy > h2 { position: static; }
+  .bh-warm ul { margin-top: 16px; padding: 0; }
 }
+@media (min-width: 1080px) {
+  .bh-hero { grid-template-columns: minmax(0, 1fr) 380px; margin-bottom: 30px; }
+  .bh-warm { min-height: 440px; }
+  .bh-warm-copy { padding: 32px 0 32px 36px; }
+  .bh-warm h2 { font-size: 28px; }
+  .bh-warm button { padding: 14px 12px 14px 20px; }
+  .bh-warm button > span { font-size: 14px; }
+  .bh-warm button b { font-size: 17px; }
+}
+@media (hover: hover) and (pointer: fine) { .bh-warm button:hover { background: #ffffff; } }
+
+/* ── 판 안의 작은 칸 — 어두운 디자인의 "1px 선으로 나눈 네모 표"가 결과 · 셀러 · 내 정보 · 메뉴판에 그대로 남아 있었다(2026-12-21).
+ * 선을 걷고 위스키 상세처럼 흰 둥근 칸으로. 판 밖(서랍의 흰 바탕)에 놓인 칸은 회색 타일 */
+[data-ui="light"] :is(.pair-list, .cellar-actions, .cellar-summary, .acct-stats, .mix-amounts, .price-facts, .rating-row, .shop-list, .place-list) {
+  gap: 8px; border: 0; border-radius: 0; background: none; overflow: visible;
+}
+[data-ui="light"] :is(.pair, .spec, .cellar-btn, .cellar-summary > div, .mix-amounts > div, .pf, .rating, .shop-item, .place-item) {
+  border-radius: var(--radius-sm); background: #ffffff;
+}
+[data-ui="light"] .pair { padding: 14px 16px; }
+[data-ui="light"] .pair b { font-size: 15px; font-weight: 700; letter-spacing: -0.02em; }
+[data-ui="light"] .pair span { font-size: 13px; }
+
+/* 검색으로 잇는 단추 — 흰 칸 위 회색 알약 */
+[data-ui="light"] .glass-buy { padding: 8px 14px; border: 0; border-radius: 999px; background: var(--tile); font-size: 12.5px; font-weight: 600; letter-spacing: -0.01em; }
+[data-ui="light"] .pair-buy { padding: 10px 14px; border: 0; border-radius: 14px; background: var(--tile); }
+[data-ui="light"] :is(.glass-buy, .pair-buy):hover { background: var(--gold-soft); }
+[data-ui="light"] .pair-buy-name { font-weight: 600; }
+[data-ui="light"] .pair-buy-name em { font-size: 11.5px; font-weight: 400; letter-spacing: 0; color: var(--ink-dim); }
+
+/* 고르는 칸 — 모드 전환(.mode-switch)과 같은 떠오르는 세그먼트 */
+[data-ui="light"] :is(.cellar-tabs, .acct-lang) {
+  gap: 4px; padding: 4px; border: 0; border-radius: 999px;
+  background: rgba(110, 92, 66, 0.1); box-shadow: inset 0 1px 3px rgba(70, 52, 30, 0.1);
+}
+[data-ui="light"] :is(.cellar-tab, .lang-chip) {
+  min-height: 42px; padding: 4px 6px; border-radius: 999px; background: none; color: var(--ink-dim);
+  font-family: var(--font-b); font-size: 14px; font-weight: 600; line-height: 1.25; letter-spacing: -0.02em;
+}
+[data-ui="light"] :is(.cellar-tab, .lang-chip).on {
+  background: #ffffff; color: var(--gold-hi);
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(90, 72, 48, 0.06), 0 6px 14px -8px rgba(70, 52, 30, 0.45);
+}
+[data-ui="light"] .cellar-tab em { font-size: 12px; }
+
+/* 셀러 */
+[data-ui="light"] .cellar-btn:hover:not(:disabled) { background: var(--gold-soft); }
+[data-ui="light"] .cellar-btn span { font-size: 13px; font-weight: 600; letter-spacing: -0.02em; }
+[data-ui="light"] .cellar-summary span { font-size: 12px; letter-spacing: 0; text-transform: none; }
+[data-ui="light"] .cellar-item { border-radius: var(--radius); }
+[data-ui="light"] .stepper { border: 0; border-radius: 999px; background: #ffffff; }
+[data-ui="light"] .stepper button { width: 38px; height: 38px; border-radius: 50%; color: var(--ink); }
+[data-ui="light"] .stepper b { padding: 0 4px; font-size: 13px; }
+[data-ui="light"] .mini-btn { padding: 11px 15px; border: 0; border-radius: 999px; background: #ffffff; font-size: 12.5px; font-weight: 600; line-height: 1.3; letter-spacing: 0; }
+[data-ui="light"] .hist-name { font-size: 14.5px; font-weight: 600; letter-spacing: -0.02em; }
+[data-ui="light"] .hist-meta { font-size: 12px; letter-spacing: 0; }
+[data-ui="light"] .hist-thumb, [data-ui="light"] .hist-thumb.is-generic:not(.hero-visual) { border: 0; border-radius: 14px; background: #ffffff; }
+
+[data-ui="light"] .star:not(.on) { color: rgba(70, 55, 35, 0.22); } /* 빈 별 — 회색 판 위에서 거의 안 보였다 */
+
+/* 메뉴판 — 줄이 이어지는 목록이라 칸으로 떼지 않고 판 하나에 옅은 줄만 */
+[data-ui="light"] .wl-list { gap: 0; overflow: hidden; border: 0; border-radius: var(--radius); background: var(--tile); }
+[data-ui="light"] .wl-row { padding: 16px; background: none; }
+[data-ui="light"] .wl-row + .wl-row { border-top: 1px solid var(--line-soft); }
+[data-ui="light"] .wl-name { font-size: 15px; font-weight: 600; letter-spacing: -0.02em; }
+[data-ui="light"] :is(.wl-matched, .wl-meta) { font-size: 12.5px; }
+[data-ui="light"] .wl-cat { opacity: 1; }
+[data-ui="light"] .wl-right .mini-btn { padding: 8px 13px; font-size: 12px; }
+
+/* 기록 · 내 정보 서랍 */
+[data-ui="light"] :is(.drawer h3, .acct-section)::after { content: none; }
+[data-ui="light"] .hist-item { border: 0; border-radius: 20px; background: var(--tile); }
+[data-ui="light"] .hist-item:hover { background: var(--tile-2); }
+[data-ui="light"] .acct-section { margin: 26px 0 10px; font-size: 15px; font-weight: 700; letter-spacing: -0.02em; text-transform: none; color: var(--ink); }
+[data-ui="light"] :is(.acct-stats > div, .acct-row, .acct-timer) { border: 0; border-radius: var(--radius-sm); background: var(--tile); }
+[data-ui="light"] .acct-stats span { font-size: 11.5px; letter-spacing: 0; }
+[data-ui="light"] .acct-row span { font-size: 12.5px; }
+[data-ui="light"] .acct-list { overflow: hidden; margin-bottom: 8px; border: 0; border-radius: 20px; background: var(--tile); }
+[data-ui="light"] .acct-list li { padding: 14px 16px; background: none; font-size: 13.5px; }
+[data-ui="light"] .drawer-link { margin-bottom: 8px; padding: 14px 16px; border: 0; border-radius: var(--radius-sm); background: var(--tile); color: var(--ink); font-size: 14px; font-weight: 600; letter-spacing: -0.02em; }
+[data-ui="light"] .drawer-link:hover { background: var(--tile-2); }
+
+/* 적는 칸 — 글자 16px 아래면 아이폰이 누를 때마다 화면을 확대한다 */
+[data-ui="light"] .area-input { height: 48px; padding: 0 18px; border: 0; border-radius: 999px; background: #ffffff; }
+[data-ui="light"] .note-form :is(input[type="date"], textarea) { padding: 12px 14px; border: 0; border-radius: 14px; background: #ffffff; }
+[data-ui="light"] :is(.area-input, .disc-search, .note-form input[type="date"], .note-form textarea) { font-size: 16px; }
+[data-ui="light"] :is(.area-input, .disc-search, .note-form textarea)::placeholder { font-size: 14px; }
+[data-ui="light"] :is(.area-input, .disc-search, .note-form input[type="date"], .note-form textarea):focus { box-shadow: 0 0 0 2px var(--gold); }
+[data-ui="light"] .note-form label { font-size: 13px; font-weight: 600; letter-spacing: -0.01em; text-transform: none; }
+
+/* 찾기 */
+/* 이름 칸은 판(회색) 안에 놓여 있어 회색이면 칸이 보이지 않는다 */
+[data-ui="light"] .disc-search { height: 48px; padding: 0 18px; }
+[data-ui="light"] .card .disc-search { background: #ffffff; }
+[data-ui="light"] .disc-thumb { border: 0; border-radius: 14px; background: #ffffff; }
+[data-ui="light"] .disc-thumb img { background: #ffffff; }
+[data-ui="light"] .disc-thumb.is-empty { opacity: 1; background: #ffffff; }
+[data-ui="light"] .disc-name { font-size: 14.5px; font-weight: 600; letter-spacing: -0.02em; }
+[data-ui="light"] .disc-band { padding: 3px 9px; border: 0; border-radius: 999px; background: #ffffff; font-size: 11px; letter-spacing: 0; }
+
+/* 종류 선 아이콘(CatIcon) · 빈 화면 그림 */
+[data-ui="light"] .cat-line { flex: none; color: var(--gold); }
+[data-ui="light"] .hero-cat { padding: 7px 14px; font-size: 12.5px; letter-spacing: 0; }
+[data-ui="light"] .pair .emo { flex: none; width: 28px; text-align: center; } /* 그림마다 폭이 달라 글줄 시작이 들쭉날쭉했다 */
+
+/* 공유 창 */
+[data-ui="light"] .share-modal { border: 0; background: #ffffff; }
+[data-ui="light"] .share-head b { font-size: 17px; font-weight: 700; letter-spacing: -0.03em; text-transform: none; color: var(--ink); }
+[data-ui="light"] .share-preview { border: 0; border-radius: var(--radius-sm); background: var(--tile); }
+[data-ui="light"] .share-preview img { box-shadow: inset 0 0 0 1px var(--line-soft); }

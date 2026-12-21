@@ -19,6 +19,7 @@
     "build:tradition": "node scripts/dev.mjs tradition build",
     "build:whisky": "node scripts/dev.mjs whisky build",
     "build:spirits": "node scripts/dev.mjs spirits build",
+    "bottle:images": "node scripts/bottle-images.mjs",
     "whisky:export": "node scripts/whisky/export-whiskies.mjs && node scripts/whisky/strip-source.mjs",
     "whisky:bottles": "node scripts/whisky/build-bottles.mjs",
     "whisky:photos": "node scripts/whisky/build-photos.mjs",

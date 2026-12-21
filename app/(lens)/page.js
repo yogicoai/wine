@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { use, useCallback, useEffect, useRef, useState } from "react";
 import CaptureScreen from "@/components/CaptureScreen";
 import LoadingScreen from "@/components/LoadingScreen";
 import ResultScreen from "@/components/ResultScreen";
@@ -43,7 +43,15 @@ function offlineAware(err, fallback) {
   return err?.message || fallback;
 }
 
-export default function Home() {
+// 위스키 화면에서 넘어올 때 붙는 주소(/?c=sake · /?go=capture)로 받는 값
+const URL_CATS = ["wine", "sake"];
+const URL_SCREENS = ["capture", "browse", "cellar", "discover"];
+
+export default function Home({ searchParams }) {
+  // 그 주소로 들어왔으면 첫 그림에서 "전체" 홈을 비워 둔다 — 안 그러면 합친 홈이 잠깐 보였다가 와인 · 사케 홈으로 바뀐다.
+  // 서버와 브라우저의 첫 그림이 같아야 해서 술을 여기서 바로 고르지 않고 아래 효과에서 고른다(말이 술마다 다르다)
+  const q0 = use(searchParams);
+  const [ready, setReady] = useState(!(BOTTLE && (URL_CATS.includes(q0.c) || URL_SCREENS.includes(q0.go))));
   // capture | loading | result | cellar | winelist | discover — 밝은 디자인은 home · browse 가 더 있다
   const [screen, setScreen] = useState(LIGHT ? "home" : "capture");
   // 보틀렌즈 — 지금 보는 술(wine | sake), null 이면 전체. 위스키는 따로 된 화면(/whisky)으로 간다
@@ -103,8 +111,9 @@ export default function Home() {
   useEffect(() => {
     if (!BOTTLE) return;
     const sp = new URLSearchParams(window.location.search);
-    if (["wine", "sake"].includes(sp.get("c"))) setCat(sp.get("c"));
-    if (["capture", "browse", "cellar", "discover"].includes(sp.get("go"))) setScreen(sp.get("go"));
+    if (URL_CATS.includes(sp.get("c"))) setCat(sp.get("c"));
+    if (URL_SCREENS.includes(sp.get("go"))) setScreen(sp.get("go"));
+    setReady(true);
   }, []);
 
   // 술마다 색(light.css 의 앱 색 변수)과 말(셀러 ↔ 술창고)이 다르다
@@ -494,11 +503,17 @@ export default function Home() {
         </button>
       </header>}
 
-      {BOTTLE && (screen === "home" || screen === "browse" || screen === "discover") && (
-        <CatTabs cat={cat} all={screen !== "browse"} narrow={screen === "discover"} onPick={pickCat} />
+      {BOTTLE && (ready || !q0.go) && (screen === "home" || screen === "browse" || screen === "discover") && (
+        <CatTabs cat={ready ? cat : q0.c} all={screen !== "browse"} narrow={screen === "discover"} onPick={pickCat} />
       )}
-      {screen === "home" && BOTTLE && !cat && (
-        <BottleHome onOpen={openListItem} onPick={pickCat} onSearch={() => openKind("")} onCapture={rescan} />
+      {screen === "home" && BOTTLE && !cat && ready && (
+        <BottleHome
+          onOpen={openListItem}
+          onPick={pickCat}
+          onBrowse={(c, q) => { pickCat(c); setBrowseQ(q); go("browse"); }}
+          onSearch={() => openKind("")}
+          onCapture={rescan}
+        />
       )}
       {screen === "home" && !(BOTTLE && !cat) && (
         <HomeScreen key={cat || ""} cat={cat} onOpen={openListItem} onBrowse={openBrowse} onSearch={() => openKind("")} onQuiz={openQuiz} />

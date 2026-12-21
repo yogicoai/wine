@@ -8,7 +8,10 @@ import {
 } from "next/font/google";
 import { cookies } from "next/headers";
 import { FONT_SCALE } from "@/lib/features";
-import { ESTIMATE_ONLY, APP, UI, themeCss, lightCss } from "@/lib/appProfile";
+import { ESTIMATE_ONLY, APP, UI, BOTTLE, themeCss, lightCss } from "@/lib/appProfile";
+import { SITE_URL } from "@/lib/site";
+// Pretendard — 위스키 화면과 같은 파일을 직접 내보낸다(쓰이는 글자 묶음만 받는다). 두 쪽을 오갈 때 다시 받지 않는다
+import "../(whisky)/fonts/pretendard/pretendard.css";
 import "./globals.css";
 // 밝은 디자인(와인 · 사케) — 모든 규칙이 html[data-ui="light"] 아래에 있어 다른 앱에는 닿지 않는다
 import "./light.css";
@@ -77,7 +80,11 @@ const DESC =
     ? "Photograph any bottle. Get the story, the taste, the pairing, and where to buy."
     : `${APP.tagline}. 라벨을 찍으면 주종·${ESTIMATE_ONLY ? "추정 가격대" : "가격"}·히스토리·페어링까지 읽어드립니다.`;
 
+// 보틀렌즈 공유 그림(카톡 · 문자 미리보기) — 세 술과 이름. 절대 주소로 나가야 해서 metadataBase 가 필요하다
+const SHARE_IMAGE = BOTTLE ? { metadataBase: new URL(SITE_URL), twitter: { card: "summary_large_image" } } : {};
+
 export const metadata = {
+  ...SHARE_IMAGE,
   title: TITLE,
   description: DESC,
   applicationName: APP.name,
@@ -87,6 +94,7 @@ export const metadata = {
     description: DESC,
     type: "website",
     locale: APP.locale === "en" ? "en_US" : "ko_KR",
+    ...(BOTTLE ? { siteName: APP.name, images: [{ url: "/img/bottle/og.jpg", width: 1200, height: 630, alt: TITLE }] } : {}),
   },
   // 시연 단계에서는 검색엔진에 노출되지 않도록 (정식 출시 때 제거)
   robots: { index: false, follow: false },
@@ -125,7 +133,13 @@ export default async function RootLayout({ children }) {
   const uiLocale = picked === "ko" || picked === "en" || picked === "ja" ? picked : APP.locale;
 
   return (
-    <html lang={uiLocale} data-ui={UI}>
+    // 글꼴 이름(--font-sans-kr …)은 html 에 건다 — 아래 :root 의 --font-b 가 이 이름들을 부르는데, body 에 걸려 있던 동안은
+    // 못 찾아 --font-b 가 통째로 비었고 화면이 기기 기본 글꼴로 나왔다(2026-12-21 발견)
+    <html
+      lang={uiLocale}
+      data-ui={UI}
+      className={`${displayFont} ${serifKr.variable} ${sansKr.variable} ${sansJp.variable} ${inter.variable}`}
+    >
       <head>
         {/* 앱별 색·서체 — globals.css 의 기본값(와인 앱)을 이 앱의 것으로 덮는다 */}
         <style
@@ -133,21 +147,13 @@ export default async function RootLayout({ children }) {
             __html: `${themeCss()}:root{--font-d:var(${DISPLAY_VAR}),var(--font-serif-kr),serif;--font-b:${bodyFontFor(uiLocale)};}${lightCss()}`,
           }}
         />
-        {/* Pretendard — 한글 UI 가독성이 좋고, 쓰이는 글자만 내려받는 방식이라 가볍다 */}
-        <link rel="preconnect" href="https://cdn.jsdelivr.net" crossOrigin="anonymous" />
-        <link
-          rel="stylesheet"
-          href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
-        />
         {/* 첫 그림 전에 배율을 적용해야 하므로 head 안의 날 script 여야 한다.
             리액트는 이런 script 에 경고를 내지만(브라우저에서 다시 그릴 때는 실행되지
             않는다는 안내다), 우리에게 필요한 것은 첫 그림 딱 한 번이라 맞는 자리다.
             기능이 꺼져 있으면 아예 그리지 않는다 — 할 일이 없는 script 가 경고만 낸다. */}
         {FONT_SCALE && <script dangerouslySetInnerHTML={{ __html: APPLY_SCALE }} />}
       </head>
-      <body
-        className={`${displayFont} ${serifKr.variable} ${sansKr.variable} ${sansJp.variable} ${inter.variable}`}
-      >
+      <body>
         {/* 전통 문양 층 — 앱이 문양을 정했을 때만 보인다 (없으면 투명) */}
         {APP.theme.pattern && UI !== "light" && <div className="pattern-layer" aria-hidden="true" />}
         {children}

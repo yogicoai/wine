@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko">
+<!-- 보틀렌즈 공유 그림(카톡 · 문자 미리보기) 1200×630 — 글자는 여기서 짜고 그림만 힉스필드 원본을 쓴다.
+     다시 만들기: node scripts/bottle-og.mjs → public/img/bottle/og.jpg -->
+<head>
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="../../../app/(whisky)/fonts/pretendard/pretendard.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; }
+    body { position: relative; width: 1200px; height: 630px; overflow: hidden; background: #fff; color: #1d1b18; font-family: "Pretendard Variable", sans-serif; }
+    body::before { content: ""; position: absolute; right: -140px; top: -90px; width: 860px; height: 860px; border-radius: 50%; background: radial-gradient(circle at 50% 52%, #f4eee7 0%, #f8f4ef 46%, #fff 70%); }
+    .copy { position: absolute; left: 84px; top: 50%; transform: translateY(-50%); }
+    .brand { display: flex; align-items: center; gap: 16px; font-size: 34px; font-weight: 800; letter-spacing: -0.045em; }
+    .brand img { width: 60px; height: 60px; }
+    .brand b { font-weight: 500; letter-spacing: -0.03em; }
+    h1 { margin: 34px 0 22px; font-size: 76px; font-weight: 700; line-height: 1.22; letter-spacing: -0.04em; }
+    p { font-size: 29px; font-weight: 500; line-height: 1.5; letter-spacing: -0.025em; color: #57514a; }
+    .art { position: absolute; right: 58px; top: 50%; width: 520px; transform: translateY(-48%); }
+  </style>
+</head>
+<body>
+  <div class="copy">
+    <div class="brand"><img src="../../../public/icons/mark-bottle.webp" alt="" /><span>Bottle <b>Lens</b></span></div>
+    <h1>오늘은 어떤 술을<br />마셔 볼까요?</h1>
+    <p>와인 · 사케 · 위스키 라벨을 찍으면<br />어떤 술인지 알려 드려요</p>
+  </div>
+  <img class="art" src="../../../public/img/bottle/trio-960.webp" alt="" />
+</body>
+</html>

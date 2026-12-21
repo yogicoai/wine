@@ -1,4 +1,4 @@
-import { APP, UI, ESTIMATE_ONLY } from "@/lib/appProfile";
+import { APP, UI, BOTTLE, ESTIMATE_ONLY } from "@/lib/appProfile";
 
 // PWA 매니페스트 — 정적 public/manifest.json 대신 앱 프로필에서 생성한다.
 // 같은 소스로 네 앱을 배포하므로 이름·언어가 앱마다 달라야 한다.
@@ -22,7 +22,7 @@ export default function manifest() {
     icons: [
       { src: `/icons/app-${APP.key}-192.png`, sizes: "192x192", type: "image/png", purpose: "any" },
       { src: `/icons/app-${APP.key}-512.png`, sizes: "512x512", type: "image/png", purpose: "any" },
-      { src: `/icons/app-${APP.key}-512.png`, sizes: "512x512", type: "image/png", purpose: "maskable" },
+      { src: BOTTLE ? "/icons/app-bottle-maskable-512.png" : `/icons/app-${APP.key}-512.png`, sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
   };
 }

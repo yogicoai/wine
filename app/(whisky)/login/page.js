@@ -8,7 +8,6 @@ import Link from "next/link";
 import BackButton from "@/whisky/components/BackButton";
 import SiteFooter from "@/whisky/components/SiteFooter";
 import { PROVIDERS } from "@/whisky/lib/member";
-import { drinkPhoto } from "@/whisky/lib/photos";
 
 export const metadata = { title: "시작하기 — 보틀렌즈" };
 
@@ -19,11 +18,8 @@ export default function LoginPage() {
   return (
     <main className="page page-detail page-narrow">
       <BackButton fallback="/whisky" />
-      <div className="auth-art" aria-hidden="true">
-        {["highball", "cola", "oldfashioned"].map((k) => (
-          <img key={k} src={drinkPhoto(k)} alt="" />
-        ))}
-      </div>
+      {/* 와인 · 사케 · 위스키 세 술 — 홈의 그림과 같은 것(docs/design/bottle-2026-12-21) */}
+      <img className="auth-art" src="/img/bottle/trio-960.webp" srcSet="/img/bottle/trio-480.webp 480w, /img/bottle/trio-960.webp 960w" sizes="240px" width={960} height={829} alt="" />
       <h1 className="display">
         나만의 한 잔,
         <br />

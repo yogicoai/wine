@@ -3,17 +3,15 @@ import "./globals.css";
 import TabBar from "@/whisky/components/TabBar";
 import TopBar from "@/whisky/components/TopBar";
 import AccountDrawer from "@/whisky/components/AccountDrawer";
-
-// 미리보기 카드(og:image) 같은 주소를 절대 주소로 만드는 기준 — 배포하면 NEXT_PUBLIC_SITE_URL 이나
-// Vercel 의 운영 주소를 쓴다. 카톡은 localhost 를 열 수 없어서 미리보기는 배포한 뒤에야 보인다.
-const SITE =
-  process.env.NEXT_PUBLIC_SITE_URL ||
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:5700");
+import { SITE_URL } from "@/lib/site";
 
 export const metadata = {
   robots: { index: false, follow: false }, // 시연 단계 — 와인 · 사케 쪽과 같게
   icons: { icon: "/icons/app-bottle-192.png", apple: "/icons/app-bottle-180.png" },
-  metadataBase: new URL(SITE),
+  metadataBase: new URL(SITE_URL),
+  // 공유 그림 — 와인 · 사케 화면과 같은 것. 레시피처럼 제 그림이 있는 화면은 그 화면이 바꿔 쓴다
+  openGraph: { type: "website", locale: "ko_KR", siteName: "보틀렌즈", images: [{ url: "/img/bottle/og.jpg", width: 1200, height: 630, alt: "보틀렌즈" }] },
+  twitter: { card: "summary_large_image" },
   title: "보틀렌즈 — 위스키",
   description: "가진 위스키와 재료로 오늘 한 잔. 하이볼·잭콕·진저 하이볼 비율과 만드는 순서를 한눈에.",
 };
