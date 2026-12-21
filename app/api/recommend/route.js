@@ -2,9 +2,13 @@ import { NextResponse } from "next/server";
 import { getDb } from "@/lib/mongodb";
 import { profileFromAnswers } from "@/lib/taste";
 import { recommendByTaste, recommendForBeginner, recommendByBand } from "@/lib/recommend";
-import { APP_CATEGORIES } from "@/lib/appProfile";
+import { APP_CATEGORIES, ESTIMATE_ONLY } from "@/lib/appProfile";
+import { outgoing } from "@/lib/scrub";
 
 export const runtime = "nodejs";
+
+// 보틀렌즈는 맛 설명에 남은 판매처 이름을 지우고 내보낸다
+const reply = (body, init) => NextResponse.json(outgoing(body), init);
 
 // 추천 — 우리 카탈로그 안에서 고르므로 AI 호출이 없고 비용도 들지 않는다.
 //   /api/recommend?mode=taste     취향 맞춤 (문답 + 별점 기록)
@@ -29,7 +33,7 @@ export async function GET(request) {
     const band = Number(params.get("band")) || null;
 
     if (mode === "beginner") {
-      return NextResponse.json({
+      return reply({
         mode,
         band,
         ...(await recommendForBeginner({ limit, category, band })),
@@ -37,7 +41,7 @@ export async function GET(request) {
     }
 
     if (mode === "browse" || mode === "price") {
-      return NextResponse.json({
+      return reply({
         mode,
         band,
         ...(await recommendByBand(band, { limit, category })),
@@ -66,7 +70,7 @@ export async function GET(request) {
       const beginner = await recommendForBeginner({ limit, category, band });
       const usedBeginner = !!beginner?.items?.length;
       const filled = usedBeginner ? beginner : await recommendByBand(band, { limit, category });
-      return NextResponse.json({
+      return reply({
         ...filled,
         mode,
         band,
@@ -74,7 +78,7 @@ export async function GET(request) {
         filledWith: usedBeginner ? "beginner" : "browse",
       });
     }
-    return NextResponse.json({ mode, ...result });
+    return reply({ mode, ...result });
   } catch (err) {
     console.error("[recommend]", err);
     return NextResponse.json({ error: "추천을 만들지 못했습니다.", items: [] }, { status: 500 });

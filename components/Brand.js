@@ -1,6 +1,7 @@
 "use client";
 import Image from "next/image";
-import { APP, UI } from "@/lib/appProfile";
+import { APP, UI, BOTTLE } from "@/lib/appProfile";
+import { BottleMark } from "./BottleMark";
 
 // 밝은 디자인(와인 · 사케)은 흰 바탕용 마크를 쓴다 — 렌즈 테 안에 그 술이 반쯤(위스키 렌즈 마크와 한 가족, 힉스필드 2026-10-28).
 // 어두운 원본 마크는 검정 바탕이 칠해져 있어 흰 바탕에서는 검은 네모로 보였다.
@@ -14,6 +15,7 @@ const LIGHT_MARK = UI === "light" ? APP.theme.light?.mark : null;
 // 검정 배경이 칠해진 원본은 mix-blend-mode: screen 으로 배경에 묻힌다.
 // 투명 PNG면 그대로 얹혀도 된다 (둘 다 무해하다).
 export function BrandMark({ size = 38, className = "" }) {
+  if (BOTTLE) return <BottleMark size={size} className={`brand-mark ${className}`} />;
   return (
     <Image
       className={`brand-mark ${className}`}
@@ -42,6 +44,7 @@ export function BrandWord({ height = 34, className = "" }) {
 
 /** 로딩·빈 화면에 은은하게 까는 엠블럼 */
 export function BrandEmblem({ size = 260, className = "" }) {
+  if (BOTTLE) return <BottleMark size={size} className={`brand-emblem ${className}`} />;
   return (
     <Image
       className={`brand-emblem ${className}`}

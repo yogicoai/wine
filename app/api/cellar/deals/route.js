@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { ESTIMATE_ONLY } from "@/lib/appProfile";
 import { checkDeals } from "@/lib/deals";
 
 export const runtime = "nodejs";
@@ -18,6 +19,9 @@ export async function POST(request) {
   } catch {
     /* 본문이 없으면 기본값 */
   }
+
+  // 보틀렌즈는 판매처 값을 쓰지 않는다 — 묻지 않고 끝낸다
+  if (ESTIMATE_ONLY) return NextResponse.json({ deals: [], skipped: "estimateOnly" });
 
   if (all) {
     const since = Date.now() - lastFullRun;

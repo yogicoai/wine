@@ -1,7 +1,7 @@
 // UI 아이콘 — 이모지는 OS·폰트에 따라 엉뚱한 글리프로 렌더링되므로 인라인 SVG로 그린다.
 // 모두 24×24 좌표계, currentColor를 따르므로 CSS 색상만 지정하면 된다.
 
-import { APP } from "@/lib/appProfile";
+import { APP, viewCategory } from "@/lib/appProfile";
 
 // "잔" 아이콘은 앱마다 담는 그릇이 다르다 — 사케 앱 탭에 와인잔이 떠 있으면
 // 색을 아무리 맞춰도 남의 앱처럼 보인다. name="glass" 는 이 표에서 먼저 찾는다.
@@ -117,7 +117,7 @@ const PATHS = {
 };
 
 export default function Icon({ name, size = 20, stroke = 1.6, className }) {
-  const path = name === "glass" ? VESSELS[APP.key] || PATHS.glass : PATHS[name];
+  const path = name === "glass" ? VESSELS[viewCategory() || APP.key] || PATHS.glass : PATHS[name];
   if (!path) return null;
   return (
     <svg

@@ -1,17 +1,18 @@
 "use client";
 import { useEffect, useState } from "react";
+import { DEFAULT_CATEGORY } from "@/lib/appProfile";
 import { t } from "@/lib/i18n";
 
 // 취향 문답 — 여덟 개를 O / X 로만 묻는다.
 // 슬라이더나 다중 선택은 정확하지만 아무도 끝까지 하지 않는다.
-export default function TasteQuiz({ onDone, onToast }) {
+export default function TasteQuiz({ onDone, onToast, category = DEFAULT_CATEGORY }) {
   const [questions, setQuestions] = useState([]);
   const [answers, setAnswers] = useState({});
   const [step, setStep] = useState(0);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    fetch("/api/preferences")
+    fetch(`/api/preferences?category=${category}`)
       .then((r) => r.json())
       .then((d) => {
         setQuestions(d.questions || []);
@@ -49,7 +50,7 @@ export default function TasteQuiz({ onDone, onToast }) {
       const res = await fetch("/api/preferences", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ answers: finalAnswers }),
+        body: JSON.stringify({ answers: finalAnswers, category }),
       });
       const d = await res.json();
       if (d.noDb) return onToast?.(t("취향을 저장할 수 없습니다 (DB 미설정)."), true);

@@ -1,4 +1,4 @@
-import { APP, UI } from "@/lib/appProfile";
+import { APP, UI, ESTIMATE_ONLY } from "@/lib/appProfile";
 
 // PWA 매니페스트 — 정적 public/manifest.json 대신 앱 프로필에서 생성한다.
 // 같은 소스로 네 앱을 배포하므로 이름·언어가 앱마다 달라야 한다.
@@ -6,7 +6,7 @@ export default function manifest() {
   const desc =
     APP.locale === "en"
       ? "Photograph any bottle. Get the story, the taste, the pairing, and where to buy."
-      : "술 라벨을 찍으면 주종·가격·히스토리·페어링까지, AI가 읽어드립니다.";
+      : `술 라벨을 찍으면 주종·${ESTIMATE_ONLY ? "추정 가격대" : "가격"}·히스토리·페어링까지, AI가 읽어드립니다.`;
   return {
     name: APP.name === APP.nameEn ? APP.name : `${APP.name} — ${APP.nameEn}`,
     short_name: APP.name,

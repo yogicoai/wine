@@ -8,6 +8,7 @@
 //
 // 앱마다 포트와 빌드 폴더를 따로 준다 — 넷을 동시에 띄워 놓고 견줘 볼 수 있다.
 
+import "./fix-next-font.mjs"; // 구글 글꼴 주소 때문에 빌드가 가끔 멈추는 것을 막는다
 import { spawn } from "node:child_process";
 import { PROFILES, DEFAULT_APP } from "../lib/appProfile.js";
 
@@ -18,6 +19,7 @@ const PORTS = {
   tradition: 5703,
   whisky: 5704,
   spirits: 5705,
+  bottle: 5700, // 보틀렌즈 — 와인 · 사케 · 위스키를 합친 앱(2026-12-21)
 };
 
 const app = (process.argv[2] || DEFAULT_APP).trim();

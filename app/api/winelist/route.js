@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import { hasApiKey } from "@/lib/claude";
 import { readWineList, enrichWineList, sortByValue } from "@/lib/wineList";
+import { aiLimit } from "@/lib/aiLimit";
+import { scrubSource } from "@/lib/scrub";
+import { ESTIMATE_ONLY } from "@/lib/appProfile";
 import { recordWanted } from "@/lib/wanted";
 
 export const runtime = "nodejs";
@@ -18,6 +21,9 @@ export async function POST(request) {
     if (!hasApiKey()) {
       return NextResponse.json({ error: "API 키가 설정되지 않았습니다." }, { status: 503 });
     }
+
+    const over = await aiLimit(request);
+    if (over) return NextResponse.json({ error: over }, { status: 429 });
 
     const { readable, items, usage, currency, currencyKnown } = await readWineList(image);
     console.log(
@@ -45,7 +51,10 @@ export async function POST(request) {
       readable: true,
       currency,
       currencyKnown,
-      items: sortByValue(enriched),
+      // 보틀렌즈는 메뉴판에 적힌 순서 그대로, 화면이 쓰는 것만(판매처 이름은 지우고) 내보낸다
+      items: ESTIMATE_ONLY
+        ? enriched.map(({ result, ...it }) => scrubSource({ ...it, type: result?.type || null, priceBand: result?.priceBand || null }))
+        : sortByValue(enriched),
       counts: {
         total: enriched.length,
         known: enriched.filter((i) => i.known).length,

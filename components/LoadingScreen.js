@@ -19,7 +19,7 @@ const STEPS = [
 const TIP_AFTER = 4000;
 const TIP_ROTATE = 8000;
 
-export default function LoadingScreen({ thumb }) {
+export default function LoadingScreen({ thumb, cat = null }) {
   const [i, setI] = useState(0);
   const [tip, setTip] = useState(null);
 
@@ -40,7 +40,7 @@ export default function LoadingScreen({ thumb }) {
   // 순서를 섞는 일은 화면이 붙은 뒤에 한다 — 서버와 브라우저가 다른 것을
   // 고르면 화면이 어긋난다.
   useEffect(() => {
-    const pool = tipsFor(APP.key);
+    const pool = tipsFor(cat || APP.key);
     let n = Math.floor(Math.random() * pool.length);
     let rotate;
 

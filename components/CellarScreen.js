@@ -9,7 +9,7 @@ import Flag from "./Flag";
 import { drinkWindowState, cellarValue, priceTrend, priceStats, targetSuggestions } from "@/lib/cellar";
 import { t, fmtWon, fmtWonBand } from "@/lib/i18n";
 import { LIVE_PRICE } from "@/lib/features";
-import { PRICE_BAND_ONLY } from "@/lib/appProfile";
+import { PRICE_BAND_ONLY, ESTIMATE_ONLY } from "@/lib/appProfile";
 
 const TABS = [
   { key: "have", label: t("보유") },
@@ -294,7 +294,7 @@ export default function CellarScreen({ data, onOpen, onReload, onToast }) {
                   )}
                   {it.rating && <span className="badge gold">{"★".repeat(it.rating)}</span>}
                   {it.notes?.length > 0 && <span className="badge">{t("노트 {n}", { n: it.notes.length })}</span>}
-                  {it.priceLast && (
+                  {it.priceLast && !ESTIMATE_ONLY && (
                     <span className="badge">{PRICE_BAND_ONLY ? fmtWonBand(it.priceLast) : t("최저 {n}", { n: fmtWon(it.priceLast) })}</span>
                   )}
                 </div>

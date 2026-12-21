@@ -6,19 +6,19 @@ import TasteQuiz from "./TasteQuiz";
 import { PRICE_BANDS } from "@/lib/curation";
 import Flag from "./Flag";
 import { t, uiLocale } from "@/lib/i18n";
-import { APP, UI, DEFAULT_CATEGORY } from "@/lib/appProfile";
+import { UI, BOTTLE, DEFAULT_CATEGORY, lightOf } from "@/lib/appProfile";
 
-const TASTE_PHOTO = UI === "light" ? APP.theme.light?.tastePhoto : null;
 import { catOf } from "@/lib/cats";
 
 // 발견 — 사진을 찍을 상황이 아닐 때의 진입로.
 // 이름으로 찾거나, 취향 문답으로 맞춤 추천을 받거나, 묶음에서 고른다.
 // 전부 우리 DB만 읽으므로 AI 비용이 들지 않는다.
 
+// 말은 그릴 때 t() 를 거친다 — 보틀렌즈는 고른 술에 따라 말이 바뀐다("우리가 아는 와인" ↔ "사케")
 const MOODS = [
-  { key: "taste", label: t("내 취향"), title: t("당신 취향이면 이 술") },
-  { key: "beginner", label: t("입문자"), title: t("처음이라면 이 술부터") },
-  { key: "browse", label: t("다 보기"), title: t("우리가 아는 와인") },
+  { key: "taste", label: "내 취향", title: "당신 취향이면 이 술" },
+  { key: "beginner", label: "입문자", title: "처음이라면 이 술부터" },
+  { key: "browse", label: "다 보기", title: "우리가 아는 와인" },
 ];
 
 // 판매처 상품 이미지가 있으면 쓰고, 없으면 주종 엠블럼으로 내려간다.
@@ -89,7 +89,13 @@ function WineRow({ item, onOpen }) {
 }
 
 // initialQuery — 그 말로 바로 찾아 둔다. initialQuiz — 홈 "내 취향 찾기"로 들어오면 취향 문답부터 연다
-export default function DiscoverScreen({ onOpen, onToast, initialQuery = "", initialQuiz = false }) {
+export default function DiscoverScreen({ onOpen, onToast, initialQuery = "", initialQuiz = false, cat = null }) {
+  const TASTE_PHOTO = UI === "light" ? lightOf(cat)?.tastePhoto : null;
+  const noun = cat || DEFAULT_CATEGORY;
+  // 보틀렌즈에서 술을 고르지 않은 때 — 세 술을 한꺼번에 찾는다. 취향 문답은 술마다 문항이 달라 술을 골라야 나온다
+  const any = BOTTLE && !cat;
+  const moods = any ? MOODS.filter((m) => m.key !== "taste") : MOODS;
+  const catQs = cat ? `&category=${cat}` : "";
   const [q, setQ] = useState(initialQuery);
   const [results, setResults] = useState(null);
   const [searching, setSearching] = useState(false);
@@ -101,13 +107,13 @@ export default function DiscoverScreen({ onOpen, onToast, initialQuery = "", ini
 
   // 성격과 가격은 서로 다른 축이라 따로 고른다.
   // 한 줄에 섞어 두면 "입문자용인데 5만원 이하" 를 물을 수 없는데, 그게 가장 흔한 질문이다.
-  const [mood, setMood] = useState("taste"); // taste | beginner | browse
+  const [mood, setMood] = useState(any ? "beginner" : "taste"); // taste | beginner | browse
   const [band, setBand] = useState(null); // null = 전체
   const [list, setList] = useState({ loading: true, items: [], needsProfile: false });
 
   // 저장된 취향 요약
   useEffect(() => {
-    fetch("/api/preferences")
+    fetch(`/api/preferences?category=${noun}`)
       .then((r) => r.json())
       .then((d) => {
         setSummary(d.summary || null);
@@ -121,7 +127,7 @@ export default function DiscoverScreen({ onOpen, onToast, initialQuery = "", ini
     const params = new URLSearchParams({ mode: which, limit: "12" });
     if (priceBand) params.set("band", String(priceBand));
     try {
-      const d = await (await fetch(`/api/recommend?${params}`)).json();
+      const d = await (await fetch(`/api/recommend?${params}${catQs}`)).json();
       setList({
         loading: false,
         items: d.items || [],
@@ -147,7 +153,7 @@ export default function DiscoverScreen({ onOpen, onToast, initialQuery = "", ini
     setSearching(true);
     const timer = setTimeout(async () => {
       try {
-        const d = await (await fetch(`/api/search?q=${encodeURIComponent(term)}`)).json();
+        const d = await (await fetch(`/api/search?q=${encodeURIComponent(term)}${catQs}`)).json();
         // 없는 것과 못 찾은 것은 다르다 — 서버가 답을 못 주면 그렇다고 말한다
         setResults(d.error ? null : d.items || []);
         setFailed(!!d.error);
@@ -173,7 +179,7 @@ export default function DiscoverScreen({ onOpen, onToast, initialQuery = "", ini
           className="disc-search"
           type="search"
           value={q}
-          placeholder={t("{cat} 이름 · 생산자 · 산지", { cat: t(catOf(DEFAULT_CATEGORY).label) })}
+          placeholder={t("{cat} 이름 · 생산자 · 산지", { cat: t(any ? "술" : catOf(noun).label) })}
           onChange={(e) => setQ(e.target.value)}
         />
         {(results !== null || failed) && (
@@ -197,8 +203,9 @@ export default function DiscoverScreen({ onOpen, onToast, initialQuery = "", ini
       </div>
 
       {/* 취향 문답 */}
-      {quiz ? (
+      {any ? null : quiz ? (
         <TasteQuiz
+          category={noun}
           onToast={onToast}
           onDone={(d) => {
             setQuiz(false);
@@ -237,13 +244,13 @@ export default function DiscoverScreen({ onOpen, onToast, initialQuery = "", ini
         <div className="filter-row">
           <span className="filter-label">{t("어떤 술을")}</span>
           <div className="filter-chips">
-            {MOODS.map((m) => (
+            {moods.map((m) => (
               <button
                 key={m.key}
                 className={`filter-chip ${mood === m.key ? "on" : ""}`}
                 onClick={() => setMood(m.key)}
               >
-                {m.label}
+                {t(m.label)}
               </button>
             ))}
           </div>
@@ -275,7 +282,7 @@ export default function DiscoverScreen({ onOpen, onToast, initialQuery = "", ini
 
       <div className="card">
         <div className="card-title">
-          {MOODS.find((m) => m.key === mood)?.title}
+          {t(MOODS.find((m) => m.key === mood)?.title)}
           {band ? ` · ${t(PRICE_BANDS[band - 1]?.label)}` : ""}
         </div>
 

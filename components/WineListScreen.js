@@ -3,7 +3,8 @@ import { useState } from "react";
 import CatIcon from "./CatIcon";
 import Flag from "./Flag";
 import { t, fmtWon, fmtWonBand } from "@/lib/i18n";
-import { DEFAULT_CATEGORY, PRICE_BAND_ONLY } from "@/lib/appProfile";
+import { DEFAULT_CATEGORY, ESTIMATE_ONLY, PRICE_BAND_ONLY } from "@/lib/appProfile";
+import { bandText } from "./WineCard";
 import { catOf } from "@/lib/cats";
 
 // 메뉴가 ÷ 시중 최저가 = 배수. 와인은 통상 2~3배가 관행이다.
@@ -47,11 +48,10 @@ function markupLabel(markup) {
   return { text: "비싼 편", tone: "warn" };
 }
 
-const SORTS = [
-  { key: "value", label: t("가성비 순") },
-  { key: "rating", label: t("평점 순") },
-  { key: "price", label: t("가격 순") },
-];
+// 보틀렌즈는 시중가와 견주지 않는다(추정 가격대뿐) — 메뉴판에 적힌 순서와 메뉴 가격 순만 둔다
+const SORTS = ESTIMATE_ONLY
+  ? [{ key: "value", label: "메뉴판 순서" }, { key: "price", label: "가격 낮은 순" }]
+  : [{ key: "value", label: "가성비 순" }, { key: "rating", label: "평점 순" }, { key: "price", label: "가격 순" }];
 
 function reorder(items, key) {
   if (key === "value") return items; // 서버가 이미 가성비 순으로 준다
@@ -91,23 +91,29 @@ export default function WineListScreen({ data, onOpen, onRescan }) {
     <div className="result">
       <div className="card">
         <div className="card-title">{t("{cat} 리스트", { cat: t(catOf(DEFAULT_CATEGORY).label) })}</div>
-        <div className="cellar-summary">
+        <div className={`cellar-summary ${ESTIMATE_ONLY ? "is-two" : ""}`}>
           <div>
             <b>{counts?.total ?? items.length}</b>
             <span>{t("인식 항목")}</span>
           </div>
           <div>
             <b>{counts?.known ?? 0}</b>
-            <span>{t("DB 보유")}</span>
+            <span>{t(ESTIMATE_ONLY ? "정보 있음" : "DB 보유")}</span>
           </div>
-          <div>
-            <b>{counts?.priced ?? 0}</b>
-            <span>{t("시세 비교")}</span>
-          </div>
+          {!ESTIMATE_ONLY && (
+            <div>
+              <b>{counts?.priced ?? 0}</b>
+              <span>{t("시세 비교")}</span>
+            </div>
+          )}
         </div>
         {/* 해외 메뉴판이면 배수를 낼 수 없다. 우리 시세는 국내 판매가라
             엔·유로와는 나눌 수 없다. 없는 이유를 적어 두지 않으면 고장으로 보인다. */}
-        {currency !== "KRW" ? (
+        {ESTIMATE_ONLY ? (
+          <div className="shop-note">
+            {t("추정 가격대는 병으로 살 때의 값이라 식당 가격과 다릅니다. ‘자세히’를 누르면 어떤 술인지 볼 수 있습니다.")}
+          </div>
+        ) : currency !== "KRW" ? (
           <div className="shop-note">
             {t("{c} 메뉴로 읽었습니다. 국내 시세와 통화가 달라 배수는 내지 않고, 이름만 한국어로 옮겨 정리했습니다.", {
               c: CURRENCY_NAME[currency] || currency,
@@ -127,7 +133,7 @@ export default function WineListScreen({ data, onOpen, onRescan }) {
             className={`cellar-tab ${sort === s.key ? "on" : ""}`}
             onClick={() => setSort(s.key)}
           >
-            {s.label}
+            {t(s.label)}
           </button>
         ))}
       </div>
@@ -150,7 +156,7 @@ export default function WineListScreen({ data, onOpen, onRescan }) {
                 {it.original && <div className="wl-original" lang="auto">{it.original}</div>}
 
                 {/* 다른 표기로 이었으면 밝힌다 — 잘못 이었을 때 알아챌 수 있어야 한다 */}
-                {it.matchedName && <div className="wl-matched">{t("{name} 으로 인식", { name: it.matchedName })}</div>}
+                {it.matchedName && <div className="wl-matched">{t("찾은 술 · {name}", { name: it.matchedName })}</div>}
                 <div className="wl-meta">
                   <Flag country={it.country} width={15} />
                   {it.category && (
@@ -164,9 +170,9 @@ export default function WineListScreen({ data, onOpen, onRescan }) {
                       <i>({it.rating.count})</i>
                     </span>
                   ) : it.known ? (
-                    <span className="wl-dim">{t("평점 없음")}</span>
+                    <span className="wl-dim">{ESTIMATE_ONLY ? [it.type, bandText(it.priceBand)].filter(Boolean).join(" · ") : t("평점 없음")}</span>
                   ) : (
-                    <span className="wl-dim">{t("DB에 없음")}</span>
+                    <span className="wl-dim">{t(ESTIMATE_ONLY ? "아직 정보가 없는 술" : "DB에 없음")}</span>
                   )}
                   {it.market && (
                     <span className="wl-dim">{t("시중 {n}", { n: PRICE_BAND_ONLY ? fmtWonBand(it.market) : fmtWon(it.market) })}</span>
@@ -178,7 +184,7 @@ export default function WineListScreen({ data, onOpen, onRescan }) {
                 {it.price && <b>{fmtPrice(it.price, currency)}</b>}
                 {mark && <span className={`badge tone-${mark.tone}`}>{t("{n}배", { n: it.markup })} · {t(mark.text)}</span>}
                 {it.known && (
-                  <button className="mini-btn" onClick={() => onOpen?.(it)}>
+                  <button className="mini-btn" onClick={() => onOpen?.({ ...it, name: it.matchedName || it.name })}>
                     {t("자세히")}
                   </button>
                 )}

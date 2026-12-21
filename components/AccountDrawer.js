@@ -10,7 +10,7 @@ import { t } from "@/lib/i18n";
 import { LOCALES, getContentLocale, setContentLocale } from "@/lib/locale";
 import { APP_LOCALES } from "@/lib/appProfile";
 import { MULTILINGUAL } from "@/lib/features";
-import { APP } from "@/lib/appProfile";
+import { APP, PRICE_BAND_ONLY } from "@/lib/appProfile";
 
 // 내 정보 — 회원가입이 붙기 전의 레이아웃 초안.
 //
@@ -144,7 +144,7 @@ export default function AccountDrawer({ open, onClose, onOpenCellar, onOpenWine,
             {timers.map((tm) => (
               <div className="acct-timer" key={tm.id}>
                 <div className="acct-timer-stage">
-                  <TimerVisual kind={tm.kind} progress={progressOf(tm)} mini />
+                  <TimerVisual kind={tm.kind} progress={progressOf(tm)} mini category={tm.category} />
                 </div>
                 <div className="acct-timer-body">
                   {/* 이름을 누르면 그 술로 간다 — 준비 중인 술이 궁금해지는 게 자연스럽다 */}
@@ -208,7 +208,8 @@ export default function AccountDrawer({ open, onClose, onOpenCellar, onOpenWine,
           <li><span>{t("이번 달 스캔")}</span><em>{stats ? t("{n}회 / 무제한", { n: stats.scans }) : "–"}</em></li>
           <li><span>{t("구독")}</span><em>{t("무료")}</em></li>
           <li><span>{t("기기 간 기록 동기화")}</span><em className="soon">{t("로그인 필요")}</em></li>
-          <li><span>{t("알림")}</span><em>{t("셀러 화면에서 설정")}</em></li>
+          {/* 알림은 특가 알림뿐이라, 가격대만 보이는 앱에는 켤 것이 없다 */}
+          {!PRICE_BAND_ONLY && <li><span>{t("알림")}</span><em>{t("셀러 화면에서 설정")}</em></li>}
         </ul>
 
         <button className="drawer-link as-btn" onClick={() => { onClose?.(); onOpenCellar?.(); }}>

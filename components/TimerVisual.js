@@ -4,16 +4,23 @@
 // progress 0 → 1 에 따라 실제로 차오르고 서리가 끼도록 그린다.
 // (단순 애니메이션이 아니라 남은 시간과 연동되므로 진행 정도를 가늠할 수 있다)
 
-import { THEME, APP } from "@/lib/appProfile";
+import { THEME, APP, BOTTLE, lightOf } from "@/lib/appProfile";
 
-const GOLD = THEME.accent;
-const GOLD_DIM = THEME.accentDim;
-const WINE = THEME.wineish;
-// 사케 앱에서는 와인 잔이 아니라 도쿠리가 차가워진다 — 그릇부터 앱의 것이어야 한다
-const SAKE = APP.key === "sake";
+// 그림의 선 · 술 색. 보틀렌즈는 그 술의 색을 쓴다(타이머마다 술이 다르다)
+function look(category) {
+  const l = BOTTLE ? lightOf(category) : null;
+  return {
+    GOLD: l?.accent || THEME.accent,
+    GOLD_DIM: l ? `${l.accent}59` : THEME.accentDim,
+    WINE: l?.accentDeep || THEME.wineish,
+    // 사케는 와인 잔이 아니라 도쿠리가 차가워진다 — 그릇부터 그 술의 것이어야 한다
+    SAKE: (BOTTLE ? category : APP.key) === "sake",
+  };
+}
 
 // 칠링 — 잔에 담긴 술이 차가워지며 표면에 서리가 앉는다
-function Chilling({ progress, mini }) {
+function Chilling({ progress, mini, category }) {
+  const { GOLD, WINE, SAKE } = look(category);
   const frost = Math.min(1, progress * 1.2); // 서리는 조금 일찍부터 보이기 시작
   const temp = Math.round(18 - 10 * progress); // 18℃ → 8℃
 
@@ -93,7 +100,8 @@ function Chilling({ progress, mini }) {
 }
 
 // 디캔팅 — 병에서 디캔터로 옮겨지며 향이 열린다
-function Decanting({ progress, long, mini }) {
+function Decanting({ progress, long, mini, category }) {
+  const { GOLD, GOLD_DIM, WINE } = look(category);
   const fill = 44 * progress; // 디캔터에 차오르는 높이
   const y = 108 - fill;
 
@@ -155,7 +163,8 @@ function Decanting({ progress, long, mini }) {
 }
 
 // 칸(燗) — 도쿠리를 뜨거운 물에 앉혀 천천히 데운다
-function Warming({ progress, mini }) {
+function Warming({ progress, mini, category }) {
+  const { GOLD, GOLD_DIM } = look(category);
   const temp = Math.round(18 + 27 * progress); // 18℃ → 45℃
   const heat = 0.2 + progress * 0.6; // 김·물빛이 진행에 따라 짙어진다
 
@@ -212,9 +221,10 @@ function Warming({ progress, mini }) {
 }
 
 // mini: 버튼 안 미리보기 — 숫자 없이 그림만 보여준다
-export default function TimerVisual({ kind, progress = 0, mini = false }) {
+// category: 어느 술의 준비인가 — 보틀렌즈에서 그릇과 색을 가른다
+export default function TimerVisual({ kind, progress = 0, mini = false, category = null }) {
   const p = Math.max(0, Math.min(1, progress));
-  if (kind === "chill") return <Chilling progress={p} mini={mini} />;
-  if (kind === "warm") return <Warming progress={p} mini={mini} />;
-  return <Decanting progress={p} long={kind === "long"} mini={mini} />;
+  if (kind === "chill") return <Chilling progress={p} mini={mini} category={category} />;
+  if (kind === "warm") return <Warming progress={p} mini={mini} category={category} />;
+  return <Decanting progress={p} long={kind === "long"} mini={mini} category={category} />;
 }

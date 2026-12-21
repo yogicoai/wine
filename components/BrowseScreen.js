@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import Icon from "./Icon";
 import WineCard from "./WineCard";
-import { APP } from "@/lib/appProfile";
+import { lightOf, ESTIMATE_ONLY } from "@/lib/appProfile";
 import { PRICE_BANDS } from "@/lib/curation";
 import { t } from "@/lib/i18n";
 
@@ -10,12 +10,14 @@ import { t } from "@/lib/i18n";
 // 종류 · 처음이라면 · 가격대로 거르고 인기 · 별점 · 가격 순으로 본다. "더 보기"는 30개씩 늘린다.
 // 술 목록은 /api/browse(lib/browse.js, 읽기만) — 정식 정보가 있는 술만 나온다.
 
-const H = APP.theme.light?.home || {};
-const KINDS = APP.theme.light?.kinds || [];
-const SORTS = { popular: "인기순", rating: "별점순", price: "가격 낮은 순" };
+const SORTS = ESTIMATE_ONLY
+  ? { popular: "인기순", price: "가격대 낮은 순" }
+  : { popular: "인기순", rating: "별점순", price: "가격 낮은 순" };
 const STEP = 30;
 
-export default function BrowseScreen({ initial = {}, onOpen, onSearch }) {
+export default function BrowseScreen({ initial = {}, onOpen, onSearch, cat = null }) {
+  const H = lightOf(cat)?.home || {};
+  const KINDS = lightOf(cat)?.kinds || [];
   const [kind, setKind] = useState(initial.kind || null);
   const [band, setBand] = useState(initial.band || null);
   const [easy, setEasy] = useState(!!initial.easy);
@@ -26,6 +28,7 @@ export default function BrowseScreen({ initial = {}, onOpen, onSearch }) {
   useEffect(() => {
     let alive = true;
     const qs = new URLSearchParams({ sort, limit: String(STEP * n) });
+    if (cat) qs.set("cat", cat);
     if (kind) qs.set("kind", kind);
     if (band) qs.set("band", String(band));
     if (easy) qs.set("easy", "1");
@@ -36,7 +39,7 @@ export default function BrowseScreen({ initial = {}, onOpen, onSearch }) {
     return () => {
       alive = false;
     };
-  }, [kind, band, easy, sort, n]);
+  }, [cat, kind, band, easy, sort, n]);
 
   // 거르는 조건을 바꾸면 처음 30개부터
   const pick = (set, v) => {
@@ -50,7 +53,7 @@ export default function BrowseScreen({ initial = {}, onOpen, onSearch }) {
   return (
     <div className="page-browse">
       <h1 className="display">{t(H.noun)}</h1>
-      <p className="lead">{t("{n}종 — 종류와 가격대로 골라 보세요.", { n: total.toLocaleString() })}</p>
+      <p className="lead">{data ? t("{n}종 — 종류와 가격대로 골라 보세요.", { n: total.toLocaleString() }) : t("종류와 가격대로 골라 보세요.")}</p>
       <button className="search-field search-link" onClick={onSearch}>
         <Icon name="search" size={22} />
         <span>{t("{noun} 이름으로 찾기", { noun: t(H.noun) })}</span>
@@ -100,7 +103,7 @@ export default function BrowseScreen({ initial = {}, onOpen, onSearch }) {
           </button>
         )}
       </section>
-      <p className="note dim">{t("별점·후기 수는 데일리샷 기준이에요. 가격은 매장·시기마다 달라 가격대로만 적었어요.")}</p>
+      <p className="note dim">{ESTIMATE_ONLY ? t("가격은 매장·시기마다 달라 추정 가격대로만 적었어요.") : t("별점·후기 수는 데일리샷 기준이에요. 가격은 매장·시기마다 달라 가격대로만 적었어요.")}</p>
     </div>
   );
 }

@@ -34,7 +34,7 @@ export default function TimerBubble({ onOpen }) {
       }
     >
       <span className="tb-stage">
-        <TimerVisual kind={soonest.kind} progress={progressOf(soonest)} mini />
+        <TimerVisual kind={soonest.kind} progress={progressOf(soonest)} mini category={soonest.category} />
       </span>
       <span className="tb-text">
         <b>{formatRemain(soonest.remain)}</b>

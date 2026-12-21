@@ -10,6 +10,15 @@ const nextConfig = {
   turbopack: { root: dirname(fileURLToPath(import.meta.url)) },
   // 개발 서버 왼쪽 아래의 Next 표시를 끈다 — 떠 있는 아래 메뉴(밝은 디자인)를 가린다
   devIndicators: false,
+  // 위스키 목록(파일)과 공유 카드 사진은 실행 중에 읽는다 — 서버 묶음에 함께 넣는다
+  outputFileTracingIncludes: {
+    "/**": ["./whisky/data/*.json"],
+    "/api/card": ["./public/drinks/*-c.jpg"],
+  },
+  async headers() {
+    const cache = [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }];
+    return ["/drinks3d/:path*", "/drinks/:path*", "/steps/:path*"].map((source) => ({ source, headers: cache }));
+  },
   // 촬영 이미지(base64)가 body 로 넘어오므로 서버 액션/라우트 한도 상향
   experimental: {
     // 개발 서버의 영구 캐시(.next-<앱>/dev/cache)를 쓰지 않는다.

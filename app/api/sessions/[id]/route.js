@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { getDb } from "@/lib/mongodb";
 import { catalogImagesByName } from "@/lib/catalog";
+import { outgoing } from "@/lib/scrub";
 
 export const runtime = "nodejs";
 
@@ -20,7 +21,7 @@ export async function GET(_request, { params }) {
   // 사진 없이 저장된 기록이면 지금 카탈로그 사진으로 채워 연다
   let thumb = session.thumb;
   if (!thumb && session.result?.name) thumb = (await catalogImagesByName([session.result.name])).get(session.result.name) || null;
-  return NextResponse.json({ session: { ...session, thumb, _id: session._id.toString() } });
+  return NextResponse.json(outgoing({ session: { ...session, thumb, _id: session._id.toString() } }));
 }
 
 // 세션 삭제

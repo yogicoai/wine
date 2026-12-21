@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { ESTIMATE_ONLY } from "@/lib/appProfile";
 import {
   searchShop,
   pickRepresentative,
@@ -16,6 +17,7 @@ import { priceOf, hasPriceKey, priceReadyFor } from "@/lib/danawa";
 import { dailyshotById, dailyshotFor, goodsFor, livePrice, searchAndMatch } from "@/lib/dailyshot";
 import { searchElevenst, hasElevenstKey } from "@/lib/elevenst";
 
+// 보틀렌즈(ESTIMATE_ONLY)는 데일리샷에 묻지 않는다 — 잔 · 도구는 사진만, 술은 추정 가격대뿐(2026-12-21)
 export const runtime = "nodejs";
 
 // GET /api/shop?q=샤또딸보              → { items: [...] }        (주류, 최대 4개)
@@ -32,6 +34,8 @@ export async function GET(request) {
   if (!hasNaverKeys() && !hasElevenstKey()) {
     return NextResponse.json({ items: null, results: null, noApi: true });
   }
+
+  if (ESTIMATE_ONLY && type === "liquor") return NextResponse.json({ items: [] });
 
   try {
     // 여러 키워드 → 키워드별 대표 상품 1개씩 (안주·잔·도구 추천용)
@@ -54,7 +58,7 @@ export async function GET(request) {
           // 링크가 곧 구매로 이어지는데, 지금까지는 쿠팡 검색 주소만 걸어
           // 두었다 — 그것은 "찾아보세요"이지 "이것을 사세요"가 아니다.
           // 데일리샷에 주류 용품이 105건 있어, 맞는 것이 있으면 값과 함께 준다.
-          if (type === "goods") {
+          if (type === "goods" && !ESTIMATE_ONLY) {
             try {
               const g = await goodsFor(q);
               if (g) return { q, item: { title: g.name, image: g.image, price: g.price, link: g.url, mall: "데일리샷" } };

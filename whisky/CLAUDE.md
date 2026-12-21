@@ -1,0 +1,49 @@
+# 보틀렌즈 — 위스키 화면 작업 안내
+
+2026-12-21 에 따로 있던 위스키 저장소(`앱개발\whisky`, GitHub yogicoai/whi)를 이 저장소로 옮겼다.
+와인 · 사케 화면(한 페이지 안에서 화면을 바꾸는 방식)과 만든 방식이 달라, 섞지 않고 나란히 두었다.
+여기에는 코드만 봐서는 알 수 없는 결정만 적는다. 합치기 전의 긴 기록은 옛 저장소 CLAUDE.md 에 있다.
+
+> 이 저장소는 GitHub 에 **공개**돼 있다. 직원 이름 · 연락처 · 비밀번호 · 접속 주소를 문서에 적지 않는다.
+
+## 어디에 무엇이 있나
+
+| 자리 | 내용 |
+|---|---|
+| `app/(whisky)/` | 위스키 화면 주소(`/whisky` 홈 · `/whiskies` 목록 · `/whisky/<id>` · `/recipes` · `/picks` · `/bar` · `/me` · `/board` · `/admin` …) |
+| `whisky/components` · `whisky/lib` | 위스키 화면 부품과 규칙. 와인 · 사케의 `components` · `lib` 과 이름이 같은 파일이 있어 `@/whisky/...` 로 부른다 |
+| `whisky/data` | 위스키 1,165종 · 배경 지운 병 사진 목록 · 황금레시피 |
+| `app/api/{activity,admin,board,card,members,whisky-search}` | 위스키 화면이 쓰는 API |
+
+- 레이아웃(글꼴 · CSS)이 와인 · 사케와 따로라, 두 쪽을 오갈 때는 페이지를 새로 연다.
+- 라벨 찍기는 한 곳(`/?go=capture` → `/api/analyze`)으로 모았다. 위스키로 읽히면 `lib/whiskyLink.js` 가 `whisky/lib/match.js` 로 고른 뒤 `/whisky/<id>` 로 보낸다. 옛 `/scan` 은 그리로 넘긴다.
+- DB 는 둘이다. 술 정보 · 셀러 · 기록은 `winelens`(MONGODB_DB), 위스키 회원 · 게시판 · 배너 · 약관은 `whiskylens`(WHISKY_MONGODB_DB).
+
+## 정해진 것
+
+- **주(主)는 위스키 정보, 부(附)는 섞어 마시는 법.** 홈도 상세도 정보가 먼저고 레시피는 아래 코너에 둔다.
+- 사용자는 술을 잘 모른다 — 피트 · 캐스크 스트렝스 같은 말은 풀어서 적는다.
+- 가격은 추정 가격대("추정 2~5만원")로만 말한다. 판매처(데일리샷) 별점 · 후기 · 가격 · 링크는 두지 않는다(2026-12-21 클라이언트).
+- 바탕 흰색, 판은 그림자 없는 옅은 따뜻한 회색(`--tile`), 강조는 호박색 하나. 흐린 유리는 떠 있는 층(아래 메뉴 · 단추 줄 · 공유 창)에만 쓴다.
+- 제목 굵기는 700 까지 — 900 은 유치해 보인다고 했다.
+- 어드민만 관리 화면 색(파랑 #3182f6)을 쓴다.
+- 만 19세 이상만 쓴다. 나이는 태어난 해로 가른다. 소셜 로그인 · 본인인증은 아직 없다(시연용 가입 — 기기 열쇠).
+- 약관 초안은 법률 검토를 거치지 않았다. 게시한 판은 지울 수 없으니 운영 DB 에 시험 게시하지 않는다.
+- 만드는 과정 영상(약 52개 남음)은 사용자가 요청할 때 만든다.
+
+## 데이터를 새로 뽑을 때
+
+```bash
+npm run whisky:export    # DB(winelens) → whisky/data/whiskies.json, 이어서 판매처 별점 · 후기 · 가격 지우기
+npm run whisky:bottles   # 새 위스키 병 사진 배경 지우기 → public/bottles
+npm run whisky:photos    # 음료 사진 원본(옛 저장소 docs/design) → public/drinks · steps · drinks3d
+```
+
+- 뽑은 파일에 판매처 값이 남지 않게 `strip-source.mjs` 까지 꼭 함께 돈다.
+- 병 사진은 Cafe24 `app/img/wine/catalog/whisky/` 를 주소로만 읽는다. 그 폴더를 옮기면 사진이 깨진다.
+- `whisky/lib/mixes.js` 는 `lib/mixes.js` 를 그대로 내보낸다 — 섞는 규칙은 한 곳에서만 고친다.
+
+## 비용
+
+Claude 호출 · 힉스필드 크레딧은 횟수와 예상 금액을 먼저 말하고 승인받는다.
+화면 시험은 `/api/analyze` 응답을 흉내 내서 한다(비용 0).

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { lookupBarcode, linkBarcode, normalizeBarcode, isValidBarcode } from "@/lib/barcode";
 import { lookupCatalog } from "@/lib/catalog";
 import { env } from "@/lib/env";
+import { outgoing } from "@/lib/scrub";
 
 export const runtime = "nodejs";
 
@@ -25,7 +26,7 @@ export async function GET(request) {
     cached: true,
     source: hit.source,
     image: hit.image || null,
-    result: hit.result,
+    result: outgoing(hit.result),
     cost: 0,
   });
 }

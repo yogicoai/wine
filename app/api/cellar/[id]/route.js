@@ -3,6 +3,7 @@ import { ObjectId } from "mongodb";
 import { getDb } from "@/lib/mongodb";
 import { recordRating, removeRating } from "@/lib/ratings";
 import { ownScope } from "@/lib/appProfile";
+import { outgoing } from "@/lib/scrub";
 
 export const runtime = "nodejs";
 
@@ -32,7 +33,7 @@ export async function GET(_request, { params }) {
 
   const item = await col.findOne({ _id, ...MINE() });
   if (!item) return NextResponse.json({ error: "없음" }, { status: 404 });
-  return NextResponse.json({ item: { ...item, _id: item._id.toString() } });
+  return NextResponse.json(outgoing({ item: { ...item, _id: item._id.toString() } }));
 }
 
 // 수정 — 병 수/상태/목표가, 그리고 테이스팅 노트 추가
@@ -78,7 +79,7 @@ export async function PATCH(request, { params }) {
   // 별점이 바뀌었으면 집단 평점에도 반영한다 (다른 사람의 결과 화면에 평균으로 나타난다)
   if (set.rating) await recordRating(updated, set.rating);
 
-  return NextResponse.json({ saved: true, item: { ...updated, _id: updated._id.toString() } });
+  return NextResponse.json(outgoing({ saved: true, item: { ...updated, _id: updated._id.toString() } }));
 }
 
 export async function DELETE(_request, { params }) {

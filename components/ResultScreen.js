@@ -12,7 +12,8 @@ import Flag from "./Flag";
 import useActiveTimers from "./useActiveTimer";
 import { startTimer, clearTimer, progressOf, formatRemain } from "@/lib/timer";
 import { t, fmtWon, fmtWonBand, fmtWonBandRange } from "@/lib/i18n";
-import { LAYOUT, kindBottle, PRICE_BAND_ONLY } from "@/lib/appProfile";
+import { resultLayout, kindBottle, PRICE_BAND_ONLY, ESTIMATE_ONLY } from "@/lib/appProfile";
+import { scrubSource } from "@/lib/scrub";
 import Radar from "./Radar";
 import CatIcon from "./CatIcon";
 import CellarActions from "./CellarActions";
@@ -650,6 +651,7 @@ function ServingTimer({ result }) {
       label: sel.label,
       min: sel.min,
       doneText: sel.done,
+      category: result.category,
     });
     setPicked(null);
   }
@@ -662,7 +664,7 @@ function ServingTimer({ result }) {
       {running.map((tm) => (
         <div className="timer-run" key={tm.id}>
           <div className="timer-stage">
-            <TimerVisual kind={tm.kind} progress={progressOf(tm)} />
+            <TimerVisual kind={tm.kind} progress={progressOf(tm)} category={result.category} />
           </div>
           <div className="timer-label">{t("{label} 진행 중", { label: t(tm.label) })}</div>
           <div className="timer-clock">{formatRemain(tm.remain)}</div>
@@ -690,7 +692,7 @@ function ServingTimer({ result }) {
                 }
               >
                 <i className="timer-thumb">
-                  <TimerVisual kind={p.kind} progress={0.45} mini />
+                  <TimerVisual kind={p.kind} progress={0.45} mini category={result.category} />
                 </i>
                 <b>{t(p.label)}</b>
                 <span>{t("{n}분", { n: p.min })}</span>
@@ -804,10 +806,11 @@ export default function ResultScreen({
   onCellarChanged,
   onDeepSearch,
 }) {
-  const r = result;
+  // 보틀렌즈 — 예전에 저장된 기록에도 판매처 이름이 남아 있을 수 있어 보여 줄 때도 지운다
+  const r = ESTIMATE_ONLY && result ? scrubSource(result) : result;
   // 훅은 조건부로 부를 수 없으므로 이른 반환보다 위에서 부른다.
   // 히어로 이미지와 구매 정보 카드가 이 결과를 함께 쓴다.
-  const shop = useShopItems(r?.found === false ? null : r?.name, r?.searchKeyword, r?.dailyshotId);
+  const shop = useShopItems(...(ESTIMATE_ONLY || r?.found === false ? [null] : [r?.name, r?.searchKeyword, r?.dailyshotId]));
 
   if (!r || r.found === false) {
     // 사진을 찍어서 실패한 것과 이름으로 찾다 실패한 것은 다른 상황이다.
@@ -880,17 +883,17 @@ export default function ResultScreen({
     // 실시간 시세(priceRange)가 없어도 우리가 매긴 가격대(priceBand)로 보여 준다.
     // 카탈로그에서 연 술도 "얼마쯤 하는 술인가"는 답해야 한다.
     price: (() => {
-      const band = bandOf(r.priceTier || r.priceBand);
+      const band = bandOf(ESTIMATE_ONLY ? r.priceBand || r.priceTier : r.priceTier || r.priceBand);
       const info = r.priceInfo;
       // 와인 앱은 조사해 둔 시세 범위도 같은 눈금("4~6만원대")으로 낮춘다(PRICE_BAND_ONLY, 2026-11-30)
-      const money = PRICE_BAND_ONLY ? (info ? fmtWonBandRange(info.krwLow, info.krwHigh) : null) : priceLabel(info);
+      const money = ESTIMATE_ONLY ? null : PRICE_BAND_ONLY ? (info ? fmtWonBandRange(info.krwLow, info.krwHigh) : null) : priceLabel(info);
       // 지금 실제로 팔리는 값. 있으면 이것이 답이고, 추정 범위는 물러난다.
       // "8~12만원 · 추정치"보다 "103,000원 · 지금 팔리는 값"이 언제나 낫다.
       // 보통 가격(매장 값의 가운데)이 있으면 그것을 크게 — 가장 싼 한 곳은 튀는 값일 수 있다(2026-10-29)
       const typical = !shop.loading && shop.typical ? shop.typical : null;
       const live = typical || (!shop.loading && shop.reference ? shop.reference : null);
       if (!live && !money && !r.priceRange && !band) return null;
-      const dots = r.priceTier || r.priceBand || band?.band;
+      const dots = ESTIMATE_ONLY ? band?.band : r.priceTier || r.priceBand || band?.band;
       const abroad = globalLabel(info);
       const age = priceAge(info);
       const trust = priceTrust(info);
@@ -912,7 +915,7 @@ export default function ResultScreen({
             <div className="price-val">
               {live
                 ? PRICE_BAND_ONLY ? fmtWonBand(live) : fmtWon(live)
-                : money || r.priceRange || (band ? t(band.label) : t("정보 없음"))}
+                : ESTIMATE_ONLY && band ? t("추정 {b}", { b: t(band.label) }) : money || r.priceRange || (band ? t(band.label) : t("정보 없음"))}
             </div>
             {/* 실제 값에는 별점을 붙이지 않는다. 추정이 아니라 확인된 값이다 */}
             {!live && dots && (
@@ -1089,7 +1092,8 @@ export default function ResultScreen({
     pairing: Array.isArray(r.foodPairing) && r.foodPairing.length > 0 && (
       <PairingCard pairs={r.foodPairing} tip={r.pairingTip} avoid={r.avoidPairing} wineName={r.name} />
     ),
-    rating: Array.isArray(r.ratings) && r.ratings.length > 0 && (
+    // 점수는 판매처 상품 정보에서 온 것(Vivino 포함)이라 보틀렌즈에는 싣지 않는다
+    rating: !ESTIMATE_ONLY && Array.isArray(r.ratings) && r.ratings.length > 0 && (
       <div className="card">
         <div className="card-title">{t("평점")}</div>
         <div className="rating-row">
@@ -1145,7 +1149,8 @@ export default function ResultScreen({
   // 앱이 정한 순서가 곧 목록이다 — 적지 않은 조각은 그 앱에서 뜻이 없어 빼는 것이다.
   // (사케에 "빈티지별 가격"은 넣지 않는다. 해마다 값이 갈리는 술이 아니다)
   // 앱이 순서를 정하지 않았으면 전부 기본 순서로 보여 준다.
-  const order = LAYOUT.result?.length ? LAYOUT.result : Object.keys(sections);
+  const layout = resultLayout(r.category);
+  const order = layout?.length ? layout : Object.keys(sections);
 
   return (
     <div className="result">
@@ -1174,7 +1179,7 @@ export default function ResultScreen({
             {r.basis && /さけのわ/.test(r.basis)
               ? t("일본 사케 공개 데이터(さけのわ)의 브랜드 정보와 현지 맛 평가만 있는 술이에요. 국내 판매·가격 정보와 이야기는 아직 없어요.")
               : r.basis
-              ? t("판매처(데일리샷) 상품 정보까지만 있는 술이에요. 이야기·페어링은 아직 없어요 — 라벨을 찍으면 분석해서 채워 드려요.")
+              ? t(ESTIMATE_ONLY ? "기본 정보까지만 있는 술이에요. 이야기·페어링은 아직 없어요 — 라벨을 찍으면 분석해서 채워 드려요." : "판매처(데일리샷) 상품 정보까지만 있는 술이에요. 이야기·페어링은 아직 없어요 — 라벨을 찍으면 분석해서 채워 드려요.")
               : t("이 술은 이름·주종과 예상 가격대만 있는 상태입니다. 라벨을 찍으면 스토리와 페어링까지 채워집니다.")}
           </div>
         )}

@@ -1,9 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
 import Icon from "./Icon";
-import WineCard, { liquidOf } from "./WineCard";
+import WineCard, { liquidOf, bandText } from "./WineCard";
 import KindRail from "./KindRail";
-import { APP, kindBottle, PRICE_BAND_ONLY } from "@/lib/appProfile";
+import { lightOf, kindBottle, PRICE_BAND_ONLY, ESTIMATE_ONLY } from "@/lib/appProfile";
 import { PRICE_BANDS } from "@/lib/curation";
 import { t, fmtWon, fmtWonBand } from "@/lib/i18n";
 
@@ -14,33 +14,32 @@ import { t, fmtWon, fmtWonBand } from "@/lib/i18n";
 // 칸에 들어가는 말 · 사진은 앱 설정(theme.light.home)에, 술 목록은 /api/browse?home=1(lib/browse.js, 읽기만).
 // 술을 누르면 이름으로 연다(DB 에 있는 정식 술만 보여 주므로 분석 비용이 없다).
 
-const H = APP.theme.light?.home || {};
-
-export default function HomeScreen({ onOpen, onBrowse, onSearch, onQuiz }) {
+export default function HomeScreen({ onOpen, onBrowse, onSearch, onQuiz, cat = null }) {
+  const L = lightOf(cat);
+  const H = L?.home || {};
   const [data, setData] = useState(null);
 
   useEffect(() => {
     let alive = true;
-    fetch("/api/browse?home=1")
+    fetch(`/api/browse?home=1${cat ? `&cat=${cat}` : ""}`)
       .then((r) => r.json())
       .then((d) => alive && setData(d))
       .catch(() => alive && setData({ total: 0, popular: [], easy: [], counts: {} }));
     return () => {
       alive = false;
     };
-  }, []);
+  }, [cat]);
 
   const today = data?.today;
   // 4 · 5위는 칸이 높은 넓은 화면에서만 보인다(light.css)
   const top = (data?.popular || []).slice(0, 5);
-  const bandLabel = (n) => PRICE_BANDS.find((b) => b.band === n)?.label;
 
   return (
     <div className="page-home">
       <button className="home-count" onClick={() => onBrowse({})}>
         <Icon name="bottle" size={16} />
         <span>
-          <b>{t("{noun} {n}종", { noun: t(H.noun), n: (data?.total ?? 0).toLocaleString() })}</b>
+          <b>{data ? t("{noun} {n}종", { noun: t(H.noun), n: (data.total ?? 0).toLocaleString() }) : t(H.noun)}</b>
           {t("의 정보를 한눈에 확인해요")}
         </span>
         <Icon name="arrow" size={14} />
@@ -61,7 +60,7 @@ export default function HomeScreen({ onOpen, onBrowse, onSearch, onQuiz }) {
             <span className="bt-today-copy">
               <strong className="bt-today-name">{today.name}</strong>
               <span className="bt-today-meta">
-                {[today.rating && `★ ${today.rating}`, today.country && t(today.country), today.price ? `${today.priceChannel === "cross" ? t("직구") + " " : ""}${PRICE_BAND_ONLY ? fmtWonBand(today.price) : fmtWon(today.price)}` : today.priceBand && t(bandLabel(today.priceBand))].filter(Boolean).join(" · ")}
+                {[today.rating && `★ ${today.rating}`, today.country && t(today.country), today.price ? `${today.priceChannel === "cross" ? t("직구") + " " : ""}${PRICE_BAND_ONLY ? fmtWonBand(today.price) : fmtWon(today.price)}` : today.priceBand && bandText(today.priceBand)].filter(Boolean).join(" · ")}
               </span>
               {today.note && <span className="bt-today-note">{today.note}</span>}
             </span>
@@ -99,7 +98,7 @@ export default function HomeScreen({ onOpen, onBrowse, onSearch, onQuiz }) {
 
         <button className="bt bt-pick" onClick={onQuiz}>
           <span className="bt-pick-shot is-photo">
-            {APP.theme.light?.tastePhoto && <img src={APP.theme.light.tastePhoto} alt="" loading="lazy" decoding="async" />}
+            {L?.tastePhoto && <img src={L.tastePhoto} alt="" loading="lazy" decoding="async" />}
           </span>
           <span className="bt-pick-copy">
             <Icon name="glass" size={22} className="bt-icon" />
@@ -109,7 +108,7 @@ export default function HomeScreen({ onOpen, onBrowse, onSearch, onQuiz }) {
         </button>
 
         <button className="bt bt-search" onClick={onSearch} aria-label={t("{noun} 이름으로 찾기", { noun: t(H.noun) })}>
-          <small className="bt-search-note">{t("{n}종 가운데 이름으로 찾아요", { n: (data?.total ?? 0).toLocaleString() })}</small>
+          <small className="bt-search-note">{data ? t("{n}종 가운데 이름으로 찾아요", { n: (data.total ?? 0).toLocaleString() }) : " "}</small>
           <span className="bt-search-pill">
             <Icon name="search" size={20} />
             <span>{t("{noun} 찾기", { noun: t(H.noun) })}</span>
@@ -141,14 +140,14 @@ export default function HomeScreen({ onOpen, onBrowse, onSearch, onQuiz }) {
         </div>
       )}
 
-      <KindRail counts={data?.counts} onPick={(term) => onBrowse({ kind: term })} onAll={() => onBrowse({})} />
+      <KindRail cat={cat} counts={data?.counts} onPick={(term) => onBrowse({ kind: term })} onAll={() => onBrowse({})} />
 
       <section className="section">
         <div className="section-head">
           <h2 className="h2">{t("인기 {noun}", { noun: t(H.noun) })}</h2>
           <button className="link-more" onClick={() => onBrowse({})}>{t("전체")}</button>
         </div>
-        <p className="note dim">{t("데일리샷 후기가 많은 순서예요.")}</p>
+        {!ESTIMATE_ONLY && <p className="note dim">{t("데일리샷 후기가 많은 순서예요.")}</p>}
         <div className="wgrid wgrid-home">
           {(data?.popular || []).map((w, i) => (
             <WineCard key={w.key} item={w} rank={i + 1} onOpen={onOpen} />

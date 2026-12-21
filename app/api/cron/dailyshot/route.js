@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { ESTIMATE_ONLY } from "@/lib/appProfile";
 import { getDb } from "@/lib/mongodb";
 import { dailyshotFor, refreshItems } from "@/lib/dailyshot";
 import { env } from "@/lib/env";
@@ -23,6 +24,9 @@ async function run(request) {
       return NextResponse.json({ error: "권한 없음" }, { status: 401 });
     }
   }
+
+  // 보틀렌즈는 판매처 값을 쓰지 않는다 — 묻지 않고 끝낸다
+  if (ESTIMATE_ONLY) return NextResponse.json({ deals: [], skipped: "estimateOnly" });
 
   const db = await getDb();
   if (!db) return NextResponse.json({ skipped: "noDb" });

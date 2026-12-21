@@ -3,6 +3,10 @@ import { callClaude, hasApiKey, deepSearchAllowed } from "@/lib/claude";
 import { lookupCatalog, saveCatalog, resolveLabel } from "@/lib/catalog";
 import { identifyEnabled, identifyLabel } from "@/lib/identify";
 import { linkBarcode, normalizeBarcode, isValidBarcode } from "@/lib/barcode";
+import { whiskyFor, whiskyFromHit, whiskyByName } from "@/lib/whiskyLink";
+import { outgoing } from "@/lib/scrub";
+import { aiLimit } from "@/lib/aiLimit";
+import { ESTIMATE_ONLY } from "@/lib/appProfile";
 import { DEMOS } from "@/lib/demos";
 
 // 함수 실행 상한 — 플랜 상한보다 이 값이 먼저 걸린다(넘기면 504 FUNCTION_INVOCATION_TIMEOUT).
@@ -13,6 +17,9 @@ export const maxDuration = 300;
 export const runtime = "nodejs";
 
 let demoCursor = 0;
+
+// 보틀렌즈는 설명 · 출처에 남은 판매처 이름을 지우고 내보낸다
+const reply = (body) => NextResponse.json(outgoing(body));
 
 // 분석 파이프라인
 //   1) 이름으로 요청  → 카탈로그 조회 → 있으면 즉시 응답 (AI 호출 0)
@@ -46,8 +53,14 @@ export async function POST(request) {
     // ── 1) 이름 요청: 바로 카탈로그 조회
     if (name && useCache) {
       const hit = await lookupCatalog(name, null, { allowStub: stubOk === true });
-      if (hit) return NextResponse.json({ demo: false, cached: true, ...(hit.stub ? { partial: true } : {}), ...hit });
+      const jump = whiskyFromHit(hit) || (hit ? null : whiskyByName(name));
+      if (jump) return NextResponse.json({ demo: false, cached: true, whisky: jump });
+      if (hit) return reply({ demo: false, cached: true, ...(hit.stub ? { partial: true } : {}), ...hit });
     }
+
+    // 여기부터는 유료 — 보틀렌즈는 한 곳에서 하루에 부르는 횟수를 막는다(lib/aiLimit.js)
+    const over = await aiLimit(request);
+    if (over) return NextResponse.json({ error: over }, { status: 429 });
 
     // ── 2) 사진 요청: 저비용 판독으로 제품명을 얻어 카탈로그 조회
     if (image && useCache && identifyEnabled()) {
@@ -58,14 +71,19 @@ export async function POST(request) {
           // 한글 이름 그대로 → 라벨의 원어 이름 → 한글 이름 느슨하게 (lib/catalog.js resolveLabel, 2026-11-30).
           // 한글 표기가 DB 와 조금만 달라도(군트룸/군트럼) 본 분석으로 새거나 다른 술에 붙던 것을 원어 이름이 잡는다.
           // (결과 화면을 채워야 하므로 뼈대(stub)는 제외)
+          // 보틀렌즈 — 위스키는 위스키 목록에서 먼저 찾아 그 화면으로 보낸다
+          const direct = whiskyFor(identified);
+          if (direct) return NextResponse.json({ demo: false, cached: true, identifyUsage, whisky: direct });
           const found = await resolveLabel(identified);
           const hit = found ? await lookupCatalog(found.name, found.vintage) : null;
 
+          const jump = whiskyFromHit(hit);
+          if (jump) return NextResponse.json({ demo: false, cached: true, identifyUsage, whisky: jump });
           if (hit) {
             console.log(
               `[analyze] 카탈로그 적중(${found.how}): ${identified.name}${identified.original ? ` / ${identified.original}` : ""} (판독 ${identifyUsage.inputTokens}+${identifyUsage.outputTokens} 토큰)`
             );
-            return NextResponse.json({
+            return reply({
               demo: false,
               cached: true,
               identifyUsage,
@@ -98,8 +116,10 @@ export async function POST(request) {
     // 아는 만큼이라도 보여 준다. 실제로 팔리고 있는 술이고, 이름과 값은 사실이다.
     if (name && result?.found === false) {
       const stub = await lookupCatalog(name, null, { allowStub: true });
+      const jump = whiskyFromHit(stub);
+      if (jump) return NextResponse.json({ demo: false, cached: true, identifyUsage, whisky: jump });
       if (stub) {
-        return NextResponse.json({
+        return reply({
           demo: false,
           cached: true,
           partial: true, // 스토리는 아직 없다는 표시 — 화면이 이걸 보고 안내를 바꾼다
@@ -108,6 +128,10 @@ export async function POST(request) {
         });
       }
     }
+
+    // 1차 판독은 못 읽었는데 본 분석에서 우리 목록에 있는 위스키로 밝혀진 경우 — 새로 적재하지 않고 그 화면으로 보낸다
+    const late = result?.found === false ? null : whiskyFor({ category: result?.category, name: result?.name, confidence: result?.confidence ?? 0 });
+    if (late) return NextResponse.json({ demo: false, cached: false, usage, identifyUsage, whisky: late });
 
     // 다음 사람부터는 AI 호출 없이 응답되도록 적재
     await saveCatalog(result, { usedWeb, model, source: "scan" });
@@ -118,7 +142,7 @@ export async function POST(request) {
       if (code && isValidBarcode(code)) await linkBarcode(code, result);
     }
 
-    return NextResponse.json({
+    return reply({
       demo: false,
       cached: false,
       result,
