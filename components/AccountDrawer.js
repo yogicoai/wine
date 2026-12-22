@@ -140,13 +140,11 @@ export default function AccountDrawer({ open, member, onClose, onOpenCellar, onO
           </div>
         )}
 
+        {/* 가입 안내에 만 19세 문구는 두지 않는다(2026-12-22 사용자) — 처음 들어올 때의 물음 · 화면 맨 아래 · 가입 단계에서만 말한다 */}
         {BOTTLE && !member && (
-          <>
-            <div className="acct-auth">
-              <GoogleButton next={window.location.pathname + window.location.search} />
-            </div>
-            <p className="drawer-note">{t("가입은 만 19세 이상만 할 수 있습니다. 처음 한 번 본인인증을 합니다.")}</p>
-          </>
+          <div className="acct-auth">
+            <GoogleButton next={window.location.pathname + window.location.search} />
+          </div>
         )}
         {!BOTTLE && (
           <>
@@ -228,7 +226,6 @@ export default function AccountDrawer({ open, member, onClose, onOpenCellar, onO
         {/* 로그인이 없는 앱에서는 이후 로그인이 붙으면 살아나는 자리 */}
         <div className="acct-section">{t("계정")}</div>
         <ul className="acct-list">
-          <li><span>{t("만 19세 인증")}</span><em>{member ? t("완료") : t("미인증")}</em></li>
           <li><span>{t("이번 달 스캔")}</span><em>{stats ? t("{n}회 / 무제한", { n: stats.scans }) : "–"}</em></li>
           <li><span>{t("구독")}</span><em>{t("무료")}</em></li>
           <li><span>{t("기기 간 기록 동기화")}</span>{member ? <em>{t("켜짐")}</em> : <em className="soon">{t("로그인 필요")}</em>}</li>

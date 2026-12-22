@@ -32,16 +32,12 @@ export default async function LoginPage() {
       {open ? (
         <>
           <LoginPanel />
-          <p className="note dim center">
-            가입은 만 19세 이상만 할 수 있어요. 처음 한 번 본인인증을 해요.
-            <br />
-            카카오 로그인은 준비하고 있어요.
-          </p>
+          <p className="note dim center">카카오 로그인은 준비하고 있어요.</p>
         </>
       ) : (
         <div className="panel board-empty">
           <strong>회원 가입은 준비 중이에요</strong>
-          <p className="note">만 19세 본인인증을 붙이는 대로 열어요. 술 정보 · 레시피 · 셀러는 가입하지 않아도 쓸 수 있어요.</p>
+          <p className="note">술 정보 · 레시피 · 셀러는 가입하지 않아도 쓸 수 있어요.</p>
           <Link href="/" className="btn-primary">둘러보기</Link>
         </div>
       )}

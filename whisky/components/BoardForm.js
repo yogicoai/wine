@@ -106,7 +106,7 @@ export default function BoardForm() {
         <h1 className="display">레시피 올리기</h1>
         <div className="panel board-empty">
           <strong>회원만 올릴 수 있어요</strong>
-          <p className="note">만 19세 확인을 거친 회원만 레시피를 올리고 좋아요를 누를 수 있어요.</p>
+          <p className="note">가입하면 레시피를 올리고 좋아요를 누를 수 있어요.</p>
           <Link href={loginHref("/board/new")} className="btn-primary">로그인 · 가입하기</Link>
         </div>
       </main>

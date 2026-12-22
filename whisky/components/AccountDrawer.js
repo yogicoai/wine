@@ -109,7 +109,6 @@ export default function AccountDrawer() {
             <div className="acct-login">
               <GoogleButton next={path} />
             </div>
-            <p className="drawer-note">가입은 만 19세 이상만 할 수 있어요. 처음 한 번 본인인증을 해요.</p>
           </>
         )}
 
@@ -133,7 +132,6 @@ export default function AccountDrawer() {
 
         <p className="acct-section">계정</p>
         <ul className="acct-list">
-          <li><span>만 19세 인증</span><em>{member ? "완료" : "가입할 때"}</em></li>
           <li><span>셀러 · 찍은 기록</span><em>{member ? "계정에 저장" : "이 기기에서만"}</em></li>
           <li><span>내 레시피 · 내 바</span><em>이 기기에 저장</em></li>
           <li><span>이용 요금</span><em>무료</em></li>
