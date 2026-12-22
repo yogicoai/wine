@@ -18,6 +18,7 @@ const NAV = [
   { href: "/admin", label: "대시보드", group: "운영", icon: "dashboard" },
   { href: "/admin/members", label: "회원", group: "운영", icon: "users" },
   { href: "/admin/recipes", label: "레시피·추천", group: "콘텐츠", icon: "cocktail" },
+  { href: "/admin/board", label: "공유방", group: "콘텐츠", icon: "chat" },
   { href: "/admin/banners", label: "공지·배너", group: "콘텐츠", icon: "megaphone" },
   { href: "/admin/business", label: "사업자 정보·약관", group: "회사", icon: "building" },
 ];

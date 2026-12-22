@@ -9,6 +9,8 @@ export async function POST(request, { params }) {
   try {
     const member = await memberOf(request);
     if (!member) return NextResponse.json({ error: "회원만 누를 수 있어요" }, { status: 401 });
+    // 글 · 댓글과 같이 이용 정지된 계정은 막는다(관리 화면 '회원' → 이용 정지)
+    if (member.status === "suspended") return NextResponse.json({ error: "이용이 정지된 계정이에요" }, { status: 403 });
     const r = await toggleLike(id, member._id);
     return r ? NextResponse.json(r) : NextResponse.json({ error: "없는 글이에요" }, { status: 404 });
   } catch (e) {

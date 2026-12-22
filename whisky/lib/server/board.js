@@ -178,15 +178,28 @@ export async function deletePost(id, memberId = null) {
   return !!p;
 }
 
-/** 탈퇴한 회원의 글 — 모두 지운다(사진 포함) */
+/** 탈퇴한 회원이 공유방에 남긴 것 — 글(사진 · 그 글의 댓글까지), 남의 글에 단 댓글, 남의 글에 누른 좋아요.
+ *  이용약관 "탈퇴하면 공유방에 올린 글 · 사진 · 댓글도 지워집니다". 글이 없고 댓글 · 좋아요만 있는 회원도 지운다(2026-12-22 고침) */
 export async function deletePostsOf(memberId) {
   const col = await posts();
+  const cc = await commentsCol();
   const list = await col.find({ memberId }, { projection: { images: 1 } }).toArray();
-  if (!list.length) return 0;
+  const ids = list.map((p) => p._id);
+
+  // 남의 글에 단 댓글 — 그 글의 댓글 수를 줄이고 지운다
+  const others = await cc.find({ memberId, postId: { $nin: ids } }, { projection: { postId: 1 } }).toArray();
+  const per = {};
+  for (const c of others) per[c.postId] = (per[c.postId] || 0) + 1;
+  await Promise.all(Object.entries(per).map(([postId, n]) => col.updateOne({ _id: postId }, { $inc: { comments: -n } })));
+  await cc.deleteMany({ $or: [{ postId: { $in: ids } }, { memberId }] });
+
+  // 남의 글에 누른 좋아요 — 누른 사람 목록에서 빼고 수를 줄인다
+  await col.updateMany({ memberId: { $ne: memberId }, likedBy: memberId }, { $pull: { likedBy: memberId }, $inc: { likes: -1 } });
+
+  if (!ids.length) return 0;
   await col.deleteMany({ memberId });
-  await (await commentsCol()).deleteMany({ $or: [{ postId: { $in: list.map((p) => p._id) } }, { memberId }] });
   await removeFiles(list.flatMap((p) => p.images.flatMap((im) => [im.l, im.s])));
-  return list.length;
+  return ids.length;
 }
 
 // ── 댓글(2026-10-28 사용자: "댓글도 달 수 있게") — comments 컬렉션 { _id, postId, memberId, author, text, createdAt }.

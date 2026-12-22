@@ -21,7 +21,7 @@ export async function POST(request) {
   if (denied) return denied;
   try {
     const banner = await createBanner(await request.json());
-    revalidatePath("/");
+    revalidatePath("/whisky"); // 배너는 위스키 홈에만 뜬다(합친 뒤 주소 — 예전엔 "/")
     return NextResponse.json({ banner }, { status: 201 });
   } catch (e) {
     return NextResponse.json({ error: e.message || "저장하지 못했어요" }, { status: 400 });

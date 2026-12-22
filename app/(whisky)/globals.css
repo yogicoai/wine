@@ -1009,6 +1009,22 @@ a.bt:active { transform: scale(0.98); }
 .detail-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 16px; }
 .btn-ghost.s { height: 38px; padding: 0 14px; font-size: 13.5px; }
 
+/* 어드민 공유방 — 목록의 긴 제목 · 글 자세히(사진 · 댓글) */
+.atable td.clip { max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+.post-thumbs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+.post-thumbs a { display: block; border-radius: 12px; overflow: hidden; }
+.post-thumbs img { display: block; width: 72px; height: 72px; object-fit: cover; background: var(--surface-2); }
+.facts-list dd.pre { white-space: pre-line; overflow-wrap: anywhere; }
+.facts-list dd.mono { font-family: ui-monospace, Consolas, monospace; font-size: 12px; overflow-wrap: anywhere; }
+.post-acts { display: inline-flex; gap: 8px; margin-left: auto; }
+.post-comments-title { margin: 22px 0 10px; font-size: 14px; font-weight: 700; }
+.admin-comments { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.admin-comments li { padding: 10px 12px; border-radius: 12px; background: var(--surface-2); font-size: 13.5px; }
+.admin-comment-head { display: flex; align-items: center; gap: 8px; }
+.admin-comment-head small { color: var(--ink-3); }
+.admin-comment-head .btn-ghost.s { height: 30px; margin-left: auto; padding: 0 10px; font-size: 12.5px; }
+.admin-comments p { margin: 4px 0 0; white-space: pre-line; overflow-wrap: anywhere; }
+
 .recipe-group { margin: 18px 0 6px; font-size: 13px; font-weight: 700; color: var(--accent); }
 .recipe-row { padding: 12px 14px; border-radius: 16px; background: var(--surface-2); margin-top: 8px; }
 .recipe-row.is-hidden { opacity: 0.55; }

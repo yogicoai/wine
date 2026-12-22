@@ -54,7 +54,7 @@ export default function AdminMembers() {
   const toggleStatus = (m) =>
     act(() => adminApi("PATCH", `/api/admin/members/${m.id}`, { status: m.status === "suspended" ? "active" : "suspended" }));
   const remove = (m) => {
-    if (!window.confirm(`${m.nickname} 회원을 탈퇴 처리할까요? 회원정보, 셀러와 기록, 공유방에 올린 글이 지워지고 되돌릴 수 없어요.`)) return;
+    if (!window.confirm(`${m.nickname} 회원을 탈퇴 처리할까요? 회원정보, 셀러와 기록, 공유방에 올린 글과 댓글이 지워지고 되돌릴 수 없어요.`)) return;
     act(async () => {
       await adminApi("DELETE", `/api/admin/members/${m.id}`);
       setOpen(null);
@@ -64,7 +64,7 @@ export default function AdminMembers() {
   return (
     <>
       <h1 className="admin-title">회원</h1>
-      <p className="admin-sub">Google 로그인과 만 19세 본인인증을 모두 지나야 회원이 돼요. 탈퇴 처리하면 회원정보와 셀러·기록, 공유방 글을 지워요.</p>
+      <p className="admin-sub">Google 로그인과 만 19세 본인인증을 모두 지나야 회원이 돼요. 이용 정지하면 공유방에 글·댓글·좋아요를 못 하고, 탈퇴 처리하면 회원정보와 셀러·기록, 공유방 글·댓글·좋아요를 지워요.</p>
       {data?.missing && data.missing.settings.length + data.missing.docs.length > 0 && (
         <div className="acard signup-closed" role="status">
           <h2>회원 가입은 아직 닫혀 있어요</h2>
