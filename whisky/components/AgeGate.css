@@ -1,0 +1,108 @@
+/* 처음 들어온 사람에게 묻는 "만 19세 이상인가요?"(AgeGate.js) — 와인 · 사케 화면과 위스키 화면이 같이 쓴다.
+   두 쪽의 색 변수 이름이 달라 색은 값으로 적는다(위스키 --ink · --ink-2 · --ink-3 · --tile 과 같은 값).
+   뒤 화면은 흐린 흰 유리로 덮어 술 사진이 비치지 않게 하고(떠 있는 층이라 흐림을 쓴다), 물음은 그림자 없는 옅은 회색 판.
+   판 안의 단추는 진한 색(예) · 흰 색(아니요). */
+.age-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(20px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  background: rgba(255, 255, 255, 0.86);
+  -webkit-backdrop-filter: blur(28px) saturate(1.3);
+  backdrop-filter: blur(28px) saturate(1.3);
+}
+.age-card {
+  width: 100%;
+  max-width: 380px;
+  margin: auto;
+  padding: 30px 22px 22px;
+  border-radius: 28px;
+  background: #f5f3f0;
+  text-align: center;
+  color: #1d1b18;
+  outline: none;
+}
+.age-mark {
+  display: block;
+  margin: 0 auto 16px;
+}
+.age-card h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.03em;
+  color: #1d1b18;
+}
+.age-card p {
+  margin: 10px 0 0;
+  font-size: 14.5px;
+  line-height: 1.6;
+  letter-spacing: -0.01em;
+  color: #57514a;
+  word-break: keep-all;
+}
+.age-card .age-hint {
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #6a635a;
+}
+.age-actions {
+  display: grid;
+  gap: 8px;
+  margin-top: 20px;
+}
+.age-actions button {
+  height: 54px;
+  border: 0;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+}
+.age-yes {
+  background: #1d1b18;
+  color: #ffffff;
+}
+.age-yes:active {
+  background: #3a352f;
+}
+.age-no {
+  background: #ffffff;
+  color: #1d1b18;
+}
+.age-no:active {
+  background: #efece7;
+}
+.age-actions button:focus-visible {
+  outline: 3px solid #c58a45;
+  outline-offset: 2px;
+}
+.age-card .age-note {
+  margin-top: 14px;
+  font-size: 12px;
+  color: #6a635a;
+}
+/* "아니요" 뒤 — 19 표시 */
+.age-19 {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 16px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 3px #1d1b18;
+  font-size: 25px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: #1d1b18;
+}

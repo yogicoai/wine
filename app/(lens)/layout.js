@@ -13,6 +13,8 @@ import { ESTIMATE_ONLY, APP, UI, BOTTLE, themeCss, lightCss } from "@/lib/appPro
 import { SITE_URL } from "@/lib/site";
 import { FooterProvider } from "@/components/HomeFooter";
 import SiteFooter from "@/whisky/components/SiteFooter";
+import AgeGate from "@/whisky/components/AgeGate";
+import { AGE_GATE_SCRIPT } from "@/whisky/lib/ageGate";
 // Pretendard — 위스키 화면과 같은 파일을 직접 내보낸다(쓰이는 글자 묶음만 받는다). 두 쪽을 오갈 때 다시 받지 않는다
 import "../(whisky)/fonts/pretendard/pretendard.css";
 import "./globals.css";
@@ -155,12 +157,16 @@ export default async function RootLayout({ children }) {
             않는다는 안내다), 우리에게 필요한 것은 첫 그림 딱 한 번이라 맞는 자리다.
             기능이 꺼져 있으면 아예 그리지 않는다 — 할 일이 없는 script 가 경고만 낸다. */}
         {FONT_SCALE && <script dangerouslySetInnerHTML={{ __html: APPLY_SCALE }} />}
+        {/* 보틀렌즈 — 만 19세 물음을 이미 답한 사람에게 첫 그림부터 가린다(whisky/lib/ageGate.js) */}
+        {BOTTLE && <script dangerouslySetInnerHTML={{ __html: AGE_GATE_SCRIPT }} />}
       </head>
       <body>
         {/* 전통 문양 층 — 앱이 문양을 정했을 때만 보인다 (없으면 투명) */}
         {APP.theme.pattern && UI !== "light" && <div className="pattern-layer" aria-hidden="true" />}
         {/* 홈 맨 아래에 놓을 사업자 정보 · 약관 줄 — DB 를 읽는 동안 화면이 기다리지 않게 나중에 채운다 */}
         {BOTTLE ? <FooterProvider footer={<Suspense fallback={null}><SiteFooter /></Suspense>}>{children}</FooterProvider> : children}
+        {/* 처음 들어온 사람에게 "만 19세 이상인가요?" — 위스키 화면과 같은 것 */}
+        {BOTTLE && <AgeGate />}
       </body>
     </html>
   );
