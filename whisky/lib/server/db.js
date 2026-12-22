@@ -2,7 +2,8 @@
 // 보틀 렌즈와 같은 Atlas 클러스터(무료 등급)에 따로 만든 데이터베이스라, 보틀 렌즈 운영 데이터(winelens)와 섞이지 않는다.
 // 서버에서만 쓴다. 개발 중 파일을 고쳐 다시 불러와도 접속이 쌓이지 않게 하나를 globalThis 에 둔다.
 //
-// 컬렉션: members(회원) · activity(저장·보내기·만들어 봄 기록) · settings(레시피·추천 설정) · banners(공지·배너)
+// 컬렉션: members(회원) · member_sessions(로그인) · signups(가입하는 중) · posts · comments(레시피 공유방) ·
+//   activity(저장·보내기·만들어 봄 기록) · settings(레시피·추천 설정 · 사업자 정보) · banners(공지·배너) · legal_docs(약관 판)
 
 import { MongoClient } from "mongodb";
 

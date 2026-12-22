@@ -7,7 +7,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AVATARS, NICK, PROVIDERS, STRENGTHS, refreshMember, shortDate, signOut, updateMember, withdraw } from "@/whisky/lib/member";
+import { AVATARS, NICK, PROVIDERS, STRENGTHS, loginHref, refreshMember, shortDate, signOut, updateMember, withdraw } from "@/whisky/lib/member";
 import { MOODS } from "@/whisky/lib/look";
 
 const formOf = (m) => ({ nickname: m.nickname, avatar: m.avatar, moods: m.taste?.moods || [], strength: m.taste?.strength || 3 });
@@ -31,8 +31,8 @@ export default function AccountClient() {
     return (
       <div className="empty">
         <strong>로그인이 필요해요</strong>
-        <p>가입하면 내 레시피를 어느 기기에서나 보고, 보낼 때 내 이름이 붙어요.</p>
-        <Link href="/login" className="btn-primary">시작하기</Link>
+        <p>가입하면 내 셀러와 찍은 기록을 어느 기기에서나 보고, 레시피를 보낼 때 내 이름이 붙어요.</p>
+        <Link href={loginHref("/account")} className="btn-primary">로그인 · 가입하기</Link>
       </div>
     );
   }
@@ -72,13 +72,17 @@ export default function AccountClient() {
     send({ marketing: on }, on ? "이벤트·혜택 알림을 받을게요" : "이벤트·혜택 알림을 끌게요");
   };
 
-  function logout() {
-    signOut();
-    router.replace("/me");
+  async function logout() {
+    try {
+      await signOut();
+      router.replace("/me");
+    } catch (e) {
+      say(e.message);
+    }
   }
 
   async function leave() {
-    if (!window.confirm("탈퇴하면 회원정보와 이 기기에 저장한 레시피·내 바가 모두 지워져요. 탈퇴할까요?")) return;
+    if (!window.confirm("탈퇴하면 회원정보, 셀러와 찍은 기록, 공유방에 올린 글, 이 기기에 저장한 레시피·내 바가 모두 지워지고 되돌릴 수 없어요. 탈퇴할까요?")) return;
     try {
       await withdraw();
       router.replace("/");
@@ -93,10 +97,9 @@ export default function AccountClient() {
         <span className="avatar l" style={{ "--av": AVATARS[form.avatar] }}>{nick.slice(0, 1) || "?"}</span>
         <span className="profile-text">
           <strong>{member.nickname}</strong>
-          <span className="profile-meta">{PROVIDERS[member.provider]?.name || "이메일"}로 가입 · {shortDate(member.createdAt)}</span>
+          <span className="profile-meta">{PROVIDERS[member.provider]?.name}로 가입 · {shortDate(member.createdAt)}</span>
           <span className="profile-meta">
-            만 19세 확인 {member.adultVerified ? "완료" : "전"}
-            {member.verifiedBy === "demo" && " (시연용)"}
+            만 19세 인증 {member.adultVerified ? `완료 · ${shortDate(member.verifiedAt)}` : "전"}
           </span>
         </span>
       </section>
@@ -162,7 +165,7 @@ export default function AccountClient() {
         <div className="row">
           <span>
             연결된 계정
-            <small>{PROVIDERS[member.provider]?.name || "이메일"}</small>
+            <small>{[PROVIDERS[member.provider]?.name, member.email].filter(Boolean).join(" · ")}</small>
           </span>
         </div>
         <div className="row">
@@ -176,7 +179,6 @@ export default function AccountClient() {
           <button className="btn-danger" onClick={leave}>회원 탈퇴</button>
         </div>
       </section>
-      <p className="note dim center">지금은 시연용 가입이에요. 실제 소셜 로그인과 본인인증은 연결 전이에요.</p>
       {toast && <div className="toast" role="status">{toast}</div>}
     </>
   );

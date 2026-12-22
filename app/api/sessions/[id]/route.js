@@ -3,17 +3,19 @@ import { ObjectId } from "mongodb";
 import { getDb } from "@/lib/mongodb";
 import { catalogImagesByName } from "@/lib/catalog";
 import { outgoing } from "@/lib/scrub";
+import { dropPhotosLater, ownerOf } from "@/lib/owner";
+import { mine } from "@/lib/records";
 
 export const runtime = "nodejs";
 
-// 세션 단건 조회 (히스토리에서 다시 열기)
-export async function GET(_request, { params }) {
+// 세션 단건 조회 (히스토리에서 다시 열기). 보틀렌즈에서는 제 기록만 열리고 지워진다 — id 를 알아도 남의 것은 없다고 답한다
+export async function GET(request, { params }) {
   const { id } = await params;
   const db = await getDb();
   if (!db) return NextResponse.json({ error: "DB 미설정" }, { status: 503 });
   let session;
   try {
-    session = await db.collection("sessions").findOne({ _id: new ObjectId(id) });
+    session = await db.collection("sessions").findOne({ _id: new ObjectId(id), ...mine(await ownerOf(request)) }, { projection: { owner: 0, expiresAt: 0 } });
   } catch {
     return NextResponse.json({ error: "잘못된 ID" }, { status: 400 });
   }
@@ -25,12 +27,13 @@ export async function GET(_request, { params }) {
 }
 
 // 세션 삭제
-export async function DELETE(_request, { params }) {
+export async function DELETE(request, { params }) {
   const { id } = await params;
   const db = await getDb();
   if (!db) return NextResponse.json({ deleted: false, noDb: true });
   try {
-    await db.collection("sessions").deleteOne({ _id: new ObjectId(id) });
+    const gone = await db.collection("sessions").findOneAndDelete({ _id: new ObjectId(id), ...mine(await ownerOf(request)) }, { projection: { thumb: 1 } });
+    if (gone) dropPhotosLater([gone]);
   } catch {
     return NextResponse.json({ error: "잘못된 ID" }, { status: 400 });
   }

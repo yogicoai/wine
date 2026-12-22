@@ -1,15 +1,15 @@
-// 모두의 레시피 — 목록(GET, 누구나) · 올리기(POST, 회원 — 기기 열쇠 Authorization: Bearer).
+// 모두의 레시피 — 목록(GET, 누구나) · 올리기(POST, 회원 — 로그인 쿠키).
 // 올리기는 multipart: data(JSON 글) + images(사진 0~3장, 브라우저가 줄여 보낸 것). 사진은 Cafe24 로, 글은 DB(posts)로.
 
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
-import { memberByToken, tokenFrom } from "@/whisky/lib/server/members";
+import { memberOf } from "@/whisky/lib/server/session";
 import { createPost, listPosts, publicPost, BoardInputError } from "@/whisky/lib/server/board";
 
 export async function GET(request) {
   const sp = new URL(request.url).searchParams;
   try {
-    const viewer = sp.get("me") ? await memberByToken(tokenFrom(request)) : null;
+    const viewer = sp.get("me") ? await memberOf(request) : null;
     const { total, items } = await listPosts({
       sort: sp.get("sort") === "like" ? "like" : "new",
       limit: Math.min(48, Number(sp.get("limit")) || 24),
@@ -26,8 +26,8 @@ export async function GET(request) {
 
 export async function POST(request) {
   try {
-    const member = await memberByToken(tokenFrom(request));
-    if (!member) return NextResponse.json({ error: "회원만 올릴 수 있어요. 먼저 시작하기를 해 주세요" }, { status: 401 });
+    const member = await memberOf(request);
+    if (!member) return NextResponse.json({ error: "회원만 올릴 수 있어요. 먼저 로그인해 주세요" }, { status: 401 });
     if (member.status === "suspended") return NextResponse.json({ error: "이용이 정지된 계정이에요" }, { status: 403 });
     const form = await request.formData();
     let input;

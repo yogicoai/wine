@@ -3,6 +3,7 @@ import { checkDeals, filterAlreadyNotified } from "@/lib/deals";
 import { checkDrinkWindows, drinkPayload } from "@/lib/drinkAlerts";
 import { sendToAll, pushConfigured } from "@/lib/push";
 import { env } from "@/lib/env";
+import { BOTTLE } from "@/lib/appProfile";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -21,6 +22,9 @@ async function run(request) {
       return NextResponse.json({ error: "권한 없음" }, { status: 401 });
     }
   }
+
+  // 보틀렌즈의 셀러는 사람마다 따로인데 아래 알림은 모든 구독자에게 간다 — 남의 셀러가 알림으로 나가지 않게 쉰다
+  if (BOTTLE) return NextResponse.json({ skipped: "perPerson", checked: 0, notified: 0 });
 
   // ── 1) 음용 적기 — DB만 읽으므로 판매처가 막혀 있어도 항상 동작한다.
   //    판정과 동시에 "올해 알림 보냄"으로 기록되므로, 실제로 보낼 수 있을 때만 확인한다.

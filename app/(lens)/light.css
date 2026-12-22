@@ -98,6 +98,7 @@ html[data-ui="light"], [data-ui="light"] body { background: #ffffff; background-
 
 /* ── 단추 */
 [data-ui="light"] .btn { border: 0; background: var(--tile); color: var(--ink); font-weight: 700; letter-spacing: -0.02em; }
+[data-ui="light"] a.btn { text-align: center; text-decoration: none; }
 [data-ui="light"] .btn:hover { background: var(--tile-2); color: var(--ink); }
 [data-ui="light"] .btn.primary,
 [data-ui="light"] .btn.primary:hover {
@@ -296,6 +297,7 @@ html[data-ui="light"] {
 .home-word { font-size: 20px; font-weight: 800; line-height: 1; white-space: nowrap; color: var(--ink); }
 .home-word b { font-weight: 500; color: var(--gold-hi); }
 .home-me { position: relative; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--tile); color: var(--ink); }
+.me-avatar { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--av, #c8862a); color: #fff; font-size: 14px; font-weight: 700; }
 .home-me.has-dot::after { content: ""; position: absolute; top: 8px; right: 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 2px #fff; }
 .home-count {
   display: inline-flex; align-items: center; gap: 6px; max-width: 100%; margin-top: 20px; padding: 8px 12px 8px 10px; border: 0;
@@ -709,6 +711,11 @@ button.bt:active { transform: scale(0.98); }
 [data-ui="light"] .acct-section { margin: 26px 0 10px; font-size: 15px; font-weight: 700; letter-spacing: -0.02em; text-transform: none; color: var(--ink); }
 [data-ui="light"] :is(.acct-stats > div, .acct-row, .acct-timer) { border: 0; border-radius: var(--radius-sm); background: var(--tile); }
 [data-ui="light"] .acct-stats span { font-size: 11.5px; letter-spacing: 0; }
+/* 로그인한 회원 — 누르면 회원정보(/account) */
+[data-ui="light"] a.acct-card { text-decoration: none; color: inherit; }
+[data-ui="light"] .acct-avatar.is-member { background: var(--av, #c8862a); color: #fff; font-size: 22px; font-weight: 700; }
+.acct-go { flex: none; margin-left: auto; font-size: 12.5px; font-style: normal; font-weight: 600; color: var(--ink-dim); }
+.acct-signout { display: block; margin: 14px auto 0; padding: 8px 12px; border: 0; background: none; color: var(--ink-dim); font: inherit; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 [data-ui="light"] .acct-row span { font-size: 12.5px; }
 [data-ui="light"] .acct-list { overflow: hidden; margin-bottom: 8px; border: 0; border-radius: 20px; background: var(--tile); }
 [data-ui="light"] .acct-list li { padding: 14px 16px; background: none; font-size: 13.5px; }
@@ -743,3 +750,34 @@ button.bt:active { transform: scale(0.98); }
 [data-ui="light"] .share-head b { font-size: 17px; font-weight: 700; letter-spacing: -0.03em; text-transform: none; color: var(--ink); }
 [data-ui="light"] .share-preview { border: 0; border-radius: var(--radius-sm); background: var(--tile); }
 [data-ui="light"] .share-preview img { box-shadow: inset 0 0 0 1px var(--line-soft); }
+
+/* ── 홈 맨 아래 사업자 정보 · 약관(보틀렌즈) — 위스키 화면(app/(whisky)/globals.css "사업자 정보(푸터)")과 같은 규칙. 고칠 때 함께 고친다 */
+[data-ui="light"] .site-footer { margin-top: 56px; padding: 26px 28px 24px; border-radius: 24px; background: var(--tile); font-size: 12px; line-height: 1.75; color: var(--ink-dim); }
+[data-ui="light"] .foot-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
+[data-ui="light"] .foot-brand { display: inline-flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 700; line-height: 1; letter-spacing: -0.03em; color: var(--ink); }
+[data-ui="light"] .foot-brand b { font-weight: 500; color: var(--ink-2); }
+[data-ui="light"] .foot-links { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 13px; }
+[data-ui="light"] .foot-links a { color: var(--ink-2); font-weight: 600; text-decoration: none; }
+[data-ui="light"] .foot-links a:hover { text-decoration: underline; text-underline-offset: 3px; }
+[data-ui="light"] .foot-links b { font-weight: 700; color: var(--ink); }
+[data-ui="light"] .foot-soon { color: var(--ink-dim); }
+[data-ui="light"] .foot-biz { margin-top: 18px; }
+[data-ui="light"] .foot-biz strong { display: block; margin-bottom: 3px; font-size: 13px; font-weight: 700; color: var(--ink-2); }
+/* 흘려 쓰고 칸막이(옅은 세로선)로 나눈다 — 칸막이는 항목 왼쪽 틈에 두어, 줄 첫머리 것은 목록 밖이라 잘려 안 보인다 */
+[data-ui="light"] .foot-list { display: flex; flex-wrap: wrap; column-gap: 17px; margin: 0; padding: 0; list-style: none; overflow: hidden; }
+[data-ui="light"] .foot-list li { position: relative; overflow-wrap: anywhere; }
+[data-ui="light"] .foot-list li::before { content: ""; position: absolute; left: -9px; top: calc(0.875em - 5px); width: 1px; height: 10px; background: currentColor; opacity: 0.32; }
+[data-ui="light"] .foot-end { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-top: 18px; }
+/* 회색 판 안의 작은 칸은 흰 둥근 칸 */
+[data-ui="light"] .foot-warn { display: flex; align-items: center; gap: 10px; margin: 0; padding: 9px 14px 9px 9px; border-radius: 14px; background: #ffffff; font-size: 12.5px; font-weight: 600; line-height: 1.5; color: var(--ink-2); }
+[data-ui="light"] .foot-warn i { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--ink); font-size: 10.5px; font-style: normal; font-weight: 700; line-height: 1; letter-spacing: -0.03em; color: var(--ink); }
+[data-ui="light"] .foot-copy { font-size: 11.5px; color: var(--ink-dim); }
+@media (max-width: 480px) {
+  /* 폰 — 판 대신 화면 양끝 · 맨 아래까지 닿는 띠. border-image 로 칠해야 가로 스크롤이 생기지 않는다 */
+  [data-ui="light"] .site-footer { padding: 28px 0 6px; border-radius: 0; background: none; border-image-source: linear-gradient(var(--tile), var(--tile)); border-image-slice: 0 fill; border-image-outset: 0 100vmax 100vmax; }
+}
+
+/* 서랍의 구글 단추 — 위스키 쪽 .auth-btn 과 같은 모양(구글 규정: 흰 바탕 · #747775 선 · #1f1f1f 글자 · 원래 색 로고) */
+[data-ui="light"] .auth-btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 54px; border-radius: 999px; font: 600 16px var(--font-b); letter-spacing: -0.02em; text-decoration: none; }
+[data-ui="light"] .auth-btn.google { background: #ffffff; color: #1f1f1f; box-shadow: inset 0 0 0 1px #747775; }
+[data-ui="light"] .auth-btn.google:active { background: #f7f7f7; }

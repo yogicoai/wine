@@ -10,15 +10,15 @@ import { t } from "@/lib/i18n";
 import { LOCALES, getContentLocale, setContentLocale } from "@/lib/locale";
 import { APP_LOCALES } from "@/lib/appProfile";
 import { MULTILINGUAL } from "@/lib/features";
-import { APP, PRICE_BAND_ONLY } from "@/lib/appProfile";
+import { BOTTLE, PRICE_BAND_ONLY } from "@/lib/appProfile";
+import { AVATARS, PROVIDERS, shortDate, signOut } from "@/whisky/lib/member";
+import GoogleButton from "@/whisky/components/GoogleButton";
 
-// 내 정보 — 회원가입이 붙기 전의 레이아웃 초안.
+// 내 정보 — 보틀렌즈는 가입 전이면 구글 단추를 둔다(위스키 서랍과 같은 GoogleButton). 회원은 위스키 쪽과 같은 사람이라 회원정보 화면(/account)도 하나다.
 //
-// 로그인이 아직 없으므로 "이 자리에 무엇이 들어갈지"를 먼저 세워 둔다.
-// 지금 보여 줄 수 있는 값(스캔 수·셀러·취향)은 실제 데이터로 채우고,
-// 로그인이 있어야 가능한 것은 준비 중으로 표시한다.
-// 이렇게 해 두면 인증만 붙이면 화면은 그대로 살아난다.
-export default function AccountDrawer({ open, onClose, onOpenCellar, onOpenWine, onToast }) {
+// 로그인이 없는 앱(와인 · 사케 …)은 "이 자리에 무엇이 들어갈지"만 세워 둔다.
+// 지금 보여 줄 수 있는 값(스캔 수·셀러·취향)은 실제 데이터로 채우고, 로그인이 있어야 가능한 것은 준비 중으로 표시한다.
+export default function AccountDrawer({ open, member, onClose, onOpenCellar, onOpenWine, onToast }) {
   const [stats, setStats] = useState(null);
   // 술 정보 언어 — SSR 과 쿠키가 어긋나지 않게 마운트 뒤에 읽는다
   const [lang, setLang] = useState(null);
@@ -80,6 +80,8 @@ export default function AccountDrawer({ open, onClose, onOpenCellar, onOpenWine,
   if (!open) return null;
 
   const soon = () => onToast?.(t("로그인 기능은 준비 중입니다."));
+  // 셀러 · 기록이 모두 다른 사람 것으로 바뀌므로 처음 화면부터 다시 연다
+  const logout = () => signOut().then(() => window.location.assign("/"), (e) => onToast?.(e.message, true));
 
   return (
     <>
@@ -117,24 +119,46 @@ export default function AccountDrawer({ open, onClose, onOpenCellar, onOpenWine,
             : t("영어·일본어는 술 정보 번역을 준비하는 중입니다. 준비되면 여기서 고를 수 있습니다.")}
         </p>
 
-        {/* 로그인 전 — 자리만 잡아 둔다 */}
-        <div className="acct-card">
-          <div className="acct-avatar">
-            <Icon name="user" size={26} stroke={1.2} />
+        {member ? (
+          <a className="acct-card" href="/account">
+            <div className="acct-avatar is-member" style={{ "--av": AVATARS[member.avatar] }}>{member.nickname.slice(0, 1)}</div>
+            <div className="acct-who">
+              <b>{t("{name}님", { name: member.nickname })}</b>
+              <span>{t("{way}로 가입", { way: PROVIDERS[member.provider]?.name })} · {shortDate(member.createdAt)}</span>
+            </div>
+            <em className="acct-go">{t("회원정보")} ›</em>
+          </a>
+        ) : (
+          <div className="acct-card">
+            <div className="acct-avatar">
+              <Icon name="user" size={26} stroke={1.2} />
+            </div>
+            <div className="acct-who">
+              <b>{t("로그인하지 않음")}</b>
+              <span>{BOTTLE ? t("지금 기록은 이 기기에서만 보입니다") : t("지금 기록은 이 기기에만 저장됩니다")}</span>
+            </div>
           </div>
-          <div className="acct-who">
-            <b>{t("로그인하지 않음")}</b>
-            <span>{t("지금 기록은 이 기기에만 저장됩니다")}</span>
-          </div>
-        </div>
+        )}
 
-        <div className="acct-auth">
-          <button className="btn primary" onClick={soon}>{t("카카오로 시작하기")}</button>
-          <button className="btn" onClick={soon}>{t("네이버로 시작하기")}</button>
-        </div>
-        <p className="drawer-note">
-          {t("주류 서비스는 만 19세 이상 확인이 필요합니다. 소셜 로그인의 생년월일로 1차 확인 후, 정식 서비스에서는 본인인증을 연동할 예정입니다.")}
-        </p>
+        {BOTTLE && !member && (
+          <>
+            <div className="acct-auth">
+              <GoogleButton next={window.location.pathname + window.location.search} />
+            </div>
+            <p className="drawer-note">{t("가입은 만 19세 이상만 할 수 있습니다. 처음 한 번 본인인증을 합니다.")}</p>
+          </>
+        )}
+        {!BOTTLE && (
+          <>
+            <div className="acct-auth">
+              <button className="btn primary" onClick={soon}>{t("카카오로 시작하기")}</button>
+              <button className="btn" onClick={soon}>{t("네이버로 시작하기")}</button>
+            </div>
+            <p className="drawer-note">
+              {t("주류 서비스는 만 19세 이상 확인이 필요합니다. 소셜 로그인의 생년월일로 1차 확인 후, 정식 서비스에서는 본인인증을 연동할 예정입니다.")}
+            </p>
+          </>
+        )}
 
         {/* 진행 중인 준비 — 자리를 뜨는 시간이라 여기서 확인할 수 있어야 한다.
             여러 개를 동시에 둘 수 있으므로 전부 늘어놓는다. */}
@@ -201,13 +225,13 @@ export default function AccountDrawer({ open, onClose, onOpenCellar, onOpenWine,
           </>
         )}
 
-        {/* 이후 로그인이 붙으면 살아나는 자리 */}
+        {/* 로그인이 없는 앱에서는 이후 로그인이 붙으면 살아나는 자리 */}
         <div className="acct-section">{t("계정")}</div>
         <ul className="acct-list">
-          <li><span>{t("만 19세 인증")}</span><em>{t("미인증")}</em></li>
+          <li><span>{t("만 19세 인증")}</span><em>{member ? t("완료") : t("미인증")}</em></li>
           <li><span>{t("이번 달 스캔")}</span><em>{stats ? t("{n}회 / 무제한", { n: stats.scans }) : "–"}</em></li>
           <li><span>{t("구독")}</span><em>{t("무료")}</em></li>
-          <li><span>{t("기기 간 기록 동기화")}</span><em className="soon">{t("로그인 필요")}</em></li>
+          <li><span>{t("기기 간 기록 동기화")}</span>{member ? <em>{t("켜짐")}</em> : <em className="soon">{t("로그인 필요")}</em>}</li>
           {/* 알림은 특가 알림뿐이라, 가격대만 보이는 앱에는 켤 것이 없다 */}
           {!PRICE_BAND_ONLY && <li><span>{t("알림")}</span><em>{t("셀러 화면에서 설정")}</em></li>}
         </ul>
@@ -220,8 +244,18 @@ export default function AccountDrawer({ open, onClose, onOpenCellar, onOpenWine,
           {t("이용 안내")} <em>›</em>
         </a>
 
+        {member && (
+          <button className="acct-signout" onClick={logout}>
+            {t("로그아웃")}
+          </button>
+        )}
+
         <p className="drawer-note">
-          {t("로그인을 붙이면 위 항목이 기기가 아니라 계정에 묶입니다. 지금 쌓는 기록은 그때 계정으로 옮길 수 있도록 남겨 둡니다.")}
+          {!BOTTLE
+            ? t("로그인을 붙이면 위 항목이 기기가 아니라 계정에 묶입니다. 지금 쌓는 기록은 그때 계정으로 옮길 수 있도록 남겨 둡니다.")
+            : member
+              ? t("셀러와 기록은 내 계정에 저장되어 어느 기기에서나 보입니다.")
+              : t("로그인하면 이 기기에서 쌓은 셀러와 기록이 내 계정으로 옮겨집니다.")}
         </p>
       </aside>
     </>

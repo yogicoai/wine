@@ -54,7 +54,7 @@ export default function AdminMembers() {
   const toggleStatus = (m) =>
     act(() => adminApi("PATCH", `/api/admin/members/${m.id}`, { status: m.status === "suspended" ? "active" : "suspended" }));
   const remove = (m) => {
-    if (!window.confirm(`${m.nickname} 회원을 탈퇴 처리할까요? 회원정보가 지워지고 되돌릴 수 없어요.`)) return;
+    if (!window.confirm(`${m.nickname} 회원을 탈퇴 처리할까요? 회원정보, 셀러와 기록, 공유방에 올린 글이 지워지고 되돌릴 수 없어요.`)) return;
     act(async () => {
       await adminApi("DELETE", `/api/admin/members/${m.id}`);
       setOpen(null);
@@ -64,7 +64,25 @@ export default function AdminMembers() {
   return (
     <>
       <h1 className="admin-title">회원</h1>
-      <p className="admin-sub">지금은 시연용 가입이라 실제 소셜 계정·본인인증 정보는 없어요. 탈퇴 처리하면 회원정보를 지워요.</p>
+      <p className="admin-sub">Google 로그인과 만 19세 본인인증을 모두 지나야 회원이 돼요. 탈퇴 처리하면 회원정보와 셀러·기록, 공유방 글을 지워요.</p>
+      {data?.missing && data.missing.settings.length + data.missing.docs.length > 0 && (
+        <div className="acard signup-closed" role="status">
+          <h2>회원 가입은 아직 닫혀 있어요</h2>
+          <p className="note">아래가 모두 채워지면 저절로 열려요. 하나라도 빠지면 아무도 가입할 수 없어요.</p>
+          {data.missing.docs.length > 0 && (
+            <>
+              <h3>게시할 문서 — "사업자 정보·약관"에서 게시해요. 시행일이 되어야 열려요</h3>
+              <ul>{data.missing.docs.map((k) => <li key={k}>{k}</li>)}</ul>
+            </>
+          )}
+          {data.missing.settings.length > 0 && (
+            <>
+              <h3>넣을 값 — Vercel 환경 변수에 넣고 다시 배포해요</h3>
+              <ul>{data.missing.settings.map((k) => <li key={k}><code>{k}</code></li>)}</ul>
+            </>
+          )}
+        </div>
+      )}
 
       <div className="admin-tools">
         <label className="search-field admin-search">
@@ -108,7 +126,7 @@ export default function AdminMembers() {
                         </span>
                       </td>
                       <td>{PROVIDERS[m.provider]?.name} · {stamp(m.createdAt).slice(0, 10)}</td>
-                      <td>{m.adultVerified ? "확인" : "-"}</td>
+                      <td>{m.verifiedBy === "demo" ? "시연용" : m.adultVerified ? "본인인증" : "-"}</td>
                       <td>{m.agreements?.marketing ? "동의" : "-"}</td>
                       <td className="num">{m.activity.save || 0} · {m.activity.send || 0} · {m.activity.made || 0}</td>
                       <td><span className={`badge ${m.status === "suspended" ? "stop" : "ok"}`}>{STATUS[m.status] || m.status}</span></td>
@@ -133,10 +151,10 @@ export default function AdminMembers() {
             </div>
             <dl className="facts-list">
               <dt>상태</dt><dd><span className={`badge ${open.status === "suspended" ? "stop" : "ok"}`}>{STATUS[open.status]}</span></dd>
-              <dt>가입 방법</dt><dd>{PROVIDERS[open.provider]?.name}</dd>
+              <dt>가입 방법</dt><dd>{PROVIDERS[open.provider]?.name}{open.email ? ` · ${open.email}` : ""}</dd>
               <dt>가입일</dt><dd>{stamp(open.createdAt)}</dd>
               <dt>태어난 해</dt><dd>{open.birthYear}</dd>
-              <dt>19세 확인</dt><dd>{open.adultVerified ? `확인 (${open.verifiedBy === "demo" ? "시연용" : "본인인증"}) · ${stamp(open.verifiedAt)}` : "안 됨"}</dd>
+              <dt>19세 확인</dt><dd>{open.verifiedBy === "demo" ? "시연용 — 태어난 해를 적기만 함" : open.adultVerified ? `본인인증 · ${stamp(open.verifiedAt)}` : "안 됨"}</dd>
               <dt>약관·개인정보</dt><dd>{stamp(open.agreements?.terms)}</dd>
               <dt>이벤트 알림</dt><dd>{open.agreements?.marketing ? `동의 · ${stamp(open.agreements.marketing)}` : "받지 않음"}</dd>
               <dt>좋아하는 맛</dt><dd>{open.taste?.moods?.join(" · ") || "-"}</dd>

@@ -105,7 +105,7 @@ export default function AdminShell({ children }) {
         <Link href="/admin" className="adm-brand">
           <BrandMark />
           <span className="brand-word">
-            Whisky <b>Lens</b>
+            Bottle <b>Lens</b>
           </span>
           <small>관리</small>
         </Link>

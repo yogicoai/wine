@@ -1,17 +1,18 @@
 "use client";
 
 // 내 정보 서랍 — 오른쪽에서 밀려 나오는 창. 보틀 렌즈(wine) components/AccountDrawer.js 의 구성을 가져왔다(2026-10-28 사용자 요청).
-//   회원 카드(가입 전: 시작하기 단추들 · 가입 뒤: 닉네임 · 가입 방법) → 활동(저장 · 보냄 · 만들어 봄 · 내 바) → 취향 → 계정 → 바로 가기
+//   회원 카드(가입 전: 로그인 단추 · 가입 뒤: 닉네임 · 가입 방법) → 활동(저장 · 보냄 · 만들어 봄 · 내 바) → 취향 → 계정 → 바로 가기
 // wine 에만 있는 칸(언어 고르기 · 술 준비 타이머 · 스캔 수 · 구독)은 이 앱에 없는 기능이라 뺐다.
 //
 // 앱에 하나만 둔다(app/layout.js). 여는 곳은 어디든 openAccount() — 홈 오른쪽 위 프로필 단추, PC 위쪽 메뉴 끝의 프로필 단추.
-// 실제 소셜 로그인 · 본인인증은 아직 없다(시연용 가입) — 그 자리는 "준비 중"으로 남겨 두고, 붙이면 화면은 그대로 산다.
+// 가입 전에는 구글 단추(GoogleButton)를 둔다 — 와인 · 사케 쪽 서랍 components/AccountDrawer.js 와 같다. 마치면 보던 화면으로 돌아온다.
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Icon from "./Icon";
 import { AVATARS, PROVIDERS, STRENGTHS, getMember, refreshMember, shortDate, signOut } from "@/whisky/lib/member";
+import GoogleButton from "./GoogleButton";
 import { getBar, getSaved, getStats } from "@/whisky/lib/saved";
 
 const OPEN = "wl-account";
@@ -68,6 +69,7 @@ export default function AccountDrawer() {
 
   if (!open || !state) return null;
   const { member, saved, stats, bar } = state;
+  const logout = () => signOut().catch((e) => window.alert(e.message));
   const taste = member ? [...(member.taste?.moods || []), STRENGTHS.find((s) => s.ratio === member.taste?.strength)?.label].filter(Boolean) : [];
 
   return (
@@ -101,19 +103,13 @@ export default function AccountDrawer() {
               </span>
               <span className="acct-who">
                 <strong>로그인하지 않음</strong>
-                <span>지금 기록은 이 기기에만 저장돼요</span>
+                <span>지금 기록은 이 기기에서만 보여요</span>
               </span>
             </div>
-            <div className="acct-auth">
-              {Object.entries(PROVIDERS).map(([key, p]) => (
-                <Link key={key} href={`/signup?p=${key}`} className={`auth-btn ${key}`}>
-                  {p.name}로 시작하기
-                </Link>
-              ))}
+            <div className="acct-login">
+              <GoogleButton next={path} />
             </div>
-            <p className="drawer-note">
-              술을 다루는 앱이라 만 19세 이상만 쓸 수 있어요. 가입할 때 태어난 해로 먼저 확인하고, 정식 서비스에서는 휴대폰 본인인증을 붙일 예정이에요.
-            </p>
+            <p className="drawer-note">가입은 만 19세 이상만 할 수 있어요. 처음 한 번 본인인증을 해요.</p>
           </>
         )}
 
@@ -137,9 +133,9 @@ export default function AccountDrawer() {
 
         <p className="acct-section">계정</p>
         <ul className="acct-list">
-          <li><span>만 19세 확인</span><em>{member ? "태어난 해로 확인함" : "가입할 때"}</em></li>
-          <li><span>휴대폰 본인인증</span><em className="soon">준비 중</em></li>
-          <li><span>기기 사이 기록 옮기기</span><em className="soon">준비 중</em></li>
+          <li><span>만 19세 인증</span><em>{member ? "완료" : "가입할 때"}</em></li>
+          <li><span>셀러 · 찍은 기록</span><em>{member ? "계정에 저장" : "이 기기에서만"}</em></li>
+          <li><span>내 레시피 · 내 바</span><em>이 기기에 저장</em></li>
           <li><span>이용 요금</span><em>무료</em></li>
         </ul>
 
@@ -149,13 +145,15 @@ export default function AccountDrawer() {
           {member && <Link href="/account" className="drawer-link">회원정보 <Icon name="chevron" size={18} /></Link>}
         </nav>
         {member && (
-          <button className="acct-signout" onClick={signOut}>
+          <button className="acct-signout" onClick={logout}>
             로그아웃
           </button>
         )}
 
         <p className="drawer-note">
-          로그인이 붙으면 내 레시피 · 내 바가 기기가 아니라 계정에 묶여요. 지금 쌓는 기록은 그때 계정으로 옮길 수 있게 남겨 둬요.
+          {member
+            ? "셀러와 찍은 기록은 어느 기기에서나 보여요. 내 레시피와 내 바는 아직 이 기기에만 남아요."
+            : "로그인하면 이 기기에서 쌓은 셀러와 찍은 기록이 계정으로 옮겨져요. 내 레시피와 내 바는 아직 이 기기에만 남아요."}
         </p>
       </aside>
     </>

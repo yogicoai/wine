@@ -7,9 +7,12 @@ import {
   Inter,
 } from "next/font/google";
 import { cookies } from "next/headers";
+import { Suspense } from "react";
 import { FONT_SCALE } from "@/lib/features";
 import { ESTIMATE_ONLY, APP, UI, BOTTLE, themeCss, lightCss } from "@/lib/appProfile";
 import { SITE_URL } from "@/lib/site";
+import { FooterProvider } from "@/components/HomeFooter";
+import SiteFooter from "@/whisky/components/SiteFooter";
 // Pretendard — 위스키 화면과 같은 파일을 직접 내보낸다(쓰이는 글자 묶음만 받는다). 두 쪽을 오갈 때 다시 받지 않는다
 import "../(whisky)/fonts/pretendard/pretendard.css";
 import "./globals.css";
@@ -156,7 +159,8 @@ export default async function RootLayout({ children }) {
       <body>
         {/* 전통 문양 층 — 앱이 문양을 정했을 때만 보인다 (없으면 투명) */}
         {APP.theme.pattern && UI !== "light" && <div className="pattern-layer" aria-hidden="true" />}
-        {children}
+        {/* 홈 맨 아래에 놓을 사업자 정보 · 약관 줄 — DB 를 읽는 동안 화면이 기다리지 않게 나중에 채운다 */}
+        {BOTTLE ? <FooterProvider footer={<Suspense fallback={null}><SiteFooter /></Suspense>}>{children}</FooterProvider> : children}
       </body>
     </html>
   );

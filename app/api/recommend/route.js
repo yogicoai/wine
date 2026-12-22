@@ -4,6 +4,7 @@ import { profileFromAnswers } from "@/lib/taste";
 import { recommendByTaste, recommendForBeginner, recommendByBand } from "@/lib/recommend";
 import { APP_CATEGORIES, ESTIMATE_ONLY } from "@/lib/appProfile";
 import { outgoing } from "@/lib/scrub";
+import { ownerOf } from "@/lib/owner";
 
 export const runtime = "nodejs";
 
@@ -50,7 +51,8 @@ export async function GET(request) {
 
     // 저장해 둔 문답 답변을 불러와 함께 쓴다.
     // 문항이 주종을 따르므로 답변도 주종별로 저장돼 있다.
-    const owner = params.get("owner") || "local";
+    const me = await ownerOf(request);
+    const owner = me?.id || params.get("owner") || "local";
     const saved = await db
       .collection("preferences")
       .find({ owner, category: { $in: categories } })
@@ -61,7 +63,7 @@ export async function GET(request) {
       if (doc.answers) answersByCategory[doc.category] = profileFromAnswers(doc.answers, doc.category);
     }
 
-    const result = await recommendByTaste({ answersByCategory, limit, band, category });
+    const result = await recommendByTaste({ answersByCategory, limit, band, category, me });
     if (!result) {
       // 취향을 알 방법이 아직 없다. 그렇다고 빈 목록을 내려보내면, 앱을 처음 연
       // 사람에게는 첫 화면이 통째로 비어 고장으로 보인다. 아무것도 모를 때

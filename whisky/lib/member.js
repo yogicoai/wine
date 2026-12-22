@@ -1,14 +1,14 @@
 // 회원 — 가입 · 로그인 · 회원정보(브라우저 쪽).
 //
-// 회원정보는 서버(whiskylens.members, app/api/members)에 둔다. 아직 실제 소셜 로그인이 없어서(시연용 가입)
-// 가입할 때 서버가 이 기기에 열쇠(token)를 하나 주고, 기기는 그 열쇠로 자기 회원정보를 읽고 고친다.
+// 회원정보는 서버(whiskylens.members, app/api/members)에 둔다. 로그인 상태는 화면이 읽을 수 없는 쿠키라(whisky/lib/server/session.js)
+// 요청에 저절로 붙는다. 화면은 "로그인했다"는 표시 쿠키(bl_in)만 보고 서버에 물을지 정한다.
 // 화면이 빨리 뜨게 회원정보의 사본을 기기에도 둔다(getMember) — 서버와 다르면 서버가 맞다(refreshMember).
-// 칸의 뜻과 서버로 옮길 때의 할 일은 docs/member-data.md. 상수와 isAdultYear 는 서버(lib/server/members.js)도 같이 쓴다.
+// 가입 순서는 구글 로그인 → 약관 동의 → 만 19세 본인인증 → 프로필(components/SignupFlow.js). 칸의 뜻은 whisky/member-data.md.
+// 상수와 isAdultYear 는 서버(lib/server/members.js · signups.js)도 같이 쓴다.
 
 const KEY = "wl.member";
-const TOKEN = "wl.token";
 
-/** 가입 방법 — 시연에서는 어느 것을 눌러도 같은 가입 과정을 지난다 */
+/** 가입 방법 — 지금 여는 것은 Google 하나다. 카카오는 카카오 심사가 끝나면 더한다. 나머지는 시연 때 가입한 회원을 부르는 이름 */
 export const PROVIDERS = {
   kakao: { name: "카카오" },
   naver: { name: "네이버" },
@@ -45,11 +45,11 @@ export const NICK = { min: 2, max: 12 };
 
 /**
  * 청소년보호법의 "청소년"은 만 19세 미만이되, 만 19세가 되는 해의 1월 1일을 맞은 사람은 뺀다 —
- * 그래서 태어난 해만으로 가른다(올해 − 태어난 해 ≥ 19 이면 이용 가능).
+ * 그래서 태어난 해만으로 가른다(올해 − 태어난 해 ≥ 19 이면 이용 가능). "올해"는 한국 시각으로 센다(서버 시계는 세계 표준시다).
  */
 export function isAdultYear(birthYear, now = new Date()) {
   const y = Number(birthYear);
-  return Number.isInteger(y) && y > 1900 && now.getFullYear() - y >= 19;
+  return Number.isInteger(y) && y > 1900 && new Date(now.getTime() + 9 * 3600e3).getUTCFullYear() - y >= 19;
 }
 
 /** "2026.10.27" */
@@ -65,67 +65,99 @@ function read(key) {
   }
 }
 
-export const getMember = () => read(KEY);
+/** 로그인했는가 — 서버가 준 표시 쿠키를 본다(지난 로그인의 사본만 남은 기기를 회원으로 보지 않게) */
+export const signedIn = () => typeof document !== "undefined" && /(?:^|;\s*)bl_in=1/.test(document.cookie);
 
-function keep(member, token) {
+/** 기기에 둔 회원정보 사본 — 로그인하지 않았거나 아직 받지 않았으면 null */
+export const getMember = () => (signedIn() ? read(KEY) : null);
+
+/** 회원정보 — 사본이 있으면 그것, 방금 로그인해 사본이 없으면 서버에서 받아 온다 */
+export const loadMember = async () => getMember() || (signedIn() ? refreshMember() : null);
+
+function keep(member) {
   try {
     localStorage.setItem(KEY, JSON.stringify(member));
-    if (token) localStorage.setItem(TOKEN, JSON.stringify(token));
     // 공유할 때 "보내는 사람"에 닉네임이 들어가게
     localStorage.setItem("wl.nick", JSON.stringify(member.nickname));
     window.dispatchEvent(new Event("wl-storage"));
   } catch {}
 }
 
-/** 로그아웃 — 이 기기의 회원정보와 열쇠만 지운다. 이 기기에 저장한 레시피·내 바는 남는다 */
-export function signOut() {
+function forget(keys = [KEY]) {
   try {
-    localStorage.removeItem(KEY);
-    localStorage.removeItem(TOKEN);
+    for (const k of keys) localStorage.removeItem(k);
     window.dispatchEvent(new Event("wl-storage"));
   } catch {}
+}
+
+/** 로그아웃 — 이 기기의 로그인만 푼다. 이 기기에 저장한 레시피·내 바는 남는다 */
+export async function signOut() {
+  await api("POST", "/api/auth/logout");
+  forget();
 }
 
 // ── 서버
 
 async function api(method, path, body) {
-  const token = read(TOKEN);
   let res;
   try {
     res = await fetch(path, {
       method,
-      headers: { "content-type": "application/json", ...(token ? { authorization: `Bearer ${token}` } : {}) },
+      headers: { "content-type": "application/json" },
       body: body ? JSON.stringify(body) : undefined,
     });
   } catch {
     throw Object.assign(new Error("인터넷 연결을 확인해 주세요"), { status: 0 });
   }
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw Object.assign(new Error(data.error || "잠시 뒤 다시 해 주세요"), { status: res.status });
+  if (!res.ok) throw Object.assign(new Error(data.error || "잠시 뒤 다시 해 주세요"), { status: res.status, ...data });
   return data;
 }
 
-/** 가입 — 서버가 확인해 남기고 이 기기에 열쇠를 준다 */
-export async function signUp(input) {
-  const { member, token } = await api("POST", "/api/members", input);
-  keep(member, token);
-  return member;
+// ── 가입하는 중 — 순서와 규칙은 서버가 지킨다(whisky/lib/server/signups.js)
+
+/** 지금 단계 — { step: "terms"|"identity"|"profile", email, agreements, request } */
+export const signupState = () => api("GET", "/api/auth/signup");
+
+/** 약관 동의 — 체크 여부만 보낸다. 동의한 때는 서버가 찍고, 본인인증 번호를 정해 돌려준다 */
+export const agreeTerms = (agreements) => api("POST", "/api/auth/signup", { agreements });
+
+/** 본인인증 결과 확인 — 서버가 인증 회사에 직접 묻는다. 이미 회원인 사람이면 그 회원으로 로그인된다({member, next}) */
+export async function checkIdentity() {
+  const r = await api("PUT", "/api/auth/signup");
+  if (r.member) keep(r.member);
+  return r;
 }
 
-/** 서버의 회원정보로 사본을 맞춘다 — 열쇠가 더는 맞지 않으면(어드민이 지움·탈퇴) 로그아웃 상태로 */
-export async function refreshMember() {
-  if (!read(TOKEN)) return getMember();
-  try {
-    const { member } = await api("GET", "/api/members/me");
-    keep(member);
-    return member;
-  } catch (e) {
-    if (e.status === 401) {
-      signOut();
-      return null;
-    }
-    return getMember(); // 서버가 잠깐 안 되면 사본으로 버틴다
+/** 가입 마치기 — {nickname, avatar, taste}. 회원과, 하던 화면(next)을 돌려준다 */
+export async function signUp(input) {
+  const r = await api("POST", "/api/members", input);
+  keep(r.member);
+  return r;
+}
+
+let refreshing = null; // 한 화면에서 여러 부품이 함께 부른다 — 요청은 하나로
+
+/** 서버의 회원정보로 사본을 맞춘다 — 로그인이 더는 맞지 않으면(기간이 지남 · 어드민이 지움 · 탈퇴) 로그아웃 상태로 */
+export function refreshMember() {
+  if (!signedIn()) {
+    if (read(KEY)) forget();
+    return Promise.resolve(null);
   }
+  refreshing ||= api("GET", "/api/members/me")
+    .then(({ member }) => {
+      keep(member);
+      return member;
+    })
+    .catch((e) => {
+      if (e.status !== 401) return getMember(); // 서버가 잠깐 안 되면 사본으로 버틴다
+      forget();
+      return null;
+    })
+    .finally(() => {
+      refreshing = null;
+    });
+  return refreshing;
 }
 
 /** 회원정보 고치기 — {nickname, avatar, taste} 나 {marketing: true|false} */
@@ -137,15 +169,18 @@ export async function updateMember(patch) {
 
 /** 탈퇴 — 서버의 회원정보를 지우고, 이 기기에 남긴 것도 모두 지운다 */
 export async function withdraw() {
-  if (read(TOKEN)) await api("DELETE", "/api/members/me");
-  try {
-    for (const k of [KEY, TOKEN, "wl.saved", "wl.bar", "wl.nick", "wl.stats"]) localStorage.removeItem(k);
-    window.dispatchEvent(new Event("wl-storage"));
-  } catch {}
+  await api("DELETE", "/api/members/me");
+  forget([KEY, "wl.saved", "wl.bar", "wl.nick", "wl.stats"]);
 }
 
-/** 기기 열쇠 머리말 — 게시판(레시피 공유방)처럼 이 파일 밖에서 회원으로 부를 때 */
-export function authHeader() {
-  const t = read(TOKEN);
-  return t ? { authorization: `Bearer ${t}` } : {};
+/** 로그인 화면 주소 — 마치면 보던 화면으로 돌아온다 */
+export const loginHref = (next) => `/login${next ? `?next=${encodeURIComponent(next)}` : ""}`;
+
+/** 구글 로그인을 바로 시작하는 주소 — 가입이 아직 닫혀 있으면 서버가 /login(준비 중)으로 돌려보낸다 */
+export const googleHref = (next) => `/api/auth/google${next ? `?next=${encodeURIComponent(next)}` : ""}`;
+
+/** 앱 안의 브라우저인가 — "kakao"(바깥으로 여는 주소가 따로 있다) · "app"(그 밖) · null. 구글은 이런 곳의 로그인을 막는다(403) */
+export function insideApp(ua) {
+  if (/KAKAOTALK/i.test(ua)) return "kakao";
+  return /NAVER\(inapp|Instagram|FBAN|FBAV|\bLine\/|DaumApps|; wv\)/i.test(ua) ? "app" : null;
 }

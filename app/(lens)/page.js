@@ -13,6 +13,7 @@ import KindRail from "@/components/KindRail";
 import BottleHome from "@/components/BottleHome";
 import CatTabs from "@/components/CatTabs";
 import HomeScreen from "@/components/HomeScreen";
+import HomeFooter from "@/components/HomeFooter";
 import BrowseScreen from "@/components/BrowseScreen";
 import OfflineBanner from "@/components/OfflineBanner";
 import CellarScreen from "@/components/CellarScreen";
@@ -22,6 +23,7 @@ import Icon from "@/components/Icon";
 import { downscale, stripPrefix } from "@/lib/imageClient";
 import { APP, UI, BOTTLE, lightOf, setCopyCategory } from "@/lib/appProfile";
 import { t } from "@/lib/i18n";
+import { AVATARS, getMember, refreshMember } from "@/whisky/lib/member";
 
 // 밝은 디자인(와인 · 사케) — 화면 구성과 흐름을 위스키 렌즈와 같게(2026-10-29 클라이언트 요구 "똑같이").
 // 처음 화면은 홈(HomeScreen), 아래 메뉴는 홈 · 와인 · 찍기 · 셀러 · 기록, 내 정보는 홈 오른쪽 위.
@@ -72,6 +74,7 @@ export default function Home({ searchParams }) {
   const [noDb, setNoDb] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const [account, setAccount] = useState(false);
+  const [member, setMember] = useState(null); // 보틀렌즈 회원 — 위스키 쪽과 같은 사람(whisky/lib/member.js)
   const [toast, setToast] = useState(null); // {text, err}
   const [cellar, setCellar] = useState({ items: [], taste: null });
   // 바코드를 읽었지만 아직 우리 DB에 없는 경우, 라벨 분석 결과에 이 번호를 연결해 둔다.
@@ -115,6 +118,23 @@ export default function Home({ searchParams }) {
     if (URL_SCREENS.includes(sp.get("go"))) setScreen(sp.get("go"));
     setReady(true);
   }, []);
+
+  // 로그인한 회원 — 앱을 열 때 한 번 서버 것으로 맞춘다(로그인하지 않았으면 묻지 않는다). 가입을 막 마쳤으면(welcome) 인사를 띄운다
+  useEffect(() => {
+    if (!BOTTLE) return;
+    const read = () => setMember(getMember());
+    read();
+    window.addEventListener("wl-storage", read);
+    refreshMember();
+    const url = new URL(window.location.href);
+    if (url.searchParams.has("welcome")) {
+      url.searchParams.delete("welcome");
+      window.history.replaceState(null, "", url.pathname + url.search);
+      const m = getMember();
+      if (m) showToast(t("환영합니다, {name}님!", { name: m.nickname }));
+    }
+    return () => window.removeEventListener("wl-storage", read);
+  }, [showToast]);
 
   // 술마다 색(light.css 의 앱 색 변수)과 말(셀러 ↔ 술창고)이 다르다
   const shownCat = screen === "result" ? result?.category || cat : screen === "cellar" ? null : cat;
@@ -480,7 +500,7 @@ export default function Home({ searchParams }) {
             onClick={() => { setDrawer(false); setAccount(true); }}
             aria-label={t("내 정보")}
           >
-            <Icon name="user" size={22} />
+            {member ? <span className="me-avatar" style={{ "--av": AVATARS[member.avatar] }}>{member.nickname.slice(0, 1)}</span> : <Icon name="user" size={22} />}
           </button>
         </header>
       )}
@@ -518,6 +538,7 @@ export default function Home({ searchParams }) {
       {screen === "home" && !(BOTTLE && !cat) && (
         <HomeScreen key={cat || ""} cat={cat} onOpen={openListItem} onBrowse={openBrowse} onSearch={() => openKind("")} onQuiz={openQuiz} />
       )}
+      {screen === "home" && ready && <HomeFooter />}
       {screen === "browse" && (
         <BrowseScreen key={`${cat}|${JSON.stringify(browseQ)}`} cat={cat} initial={browseQ} onOpen={openListItem} onSearch={() => openKind("")} />
       )}
@@ -609,6 +630,7 @@ export default function Home({ searchParams }) {
 
       <AccountDrawer
         open={account}
+        member={member}
         onClose={() => setAccount(false)}
         onOpenCellar={() => go("cellar")}
         onOpenWine={(name) => explore(name)}

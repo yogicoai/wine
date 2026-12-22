@@ -20,6 +20,7 @@ export default function CellarActions({ result, thumb, onToast, onChanged }) {
       });
       const d = await res.json();
       if (d.noDb) return onToast?.(t("MongoDB가 연결되지 않아 저장할 수 없습니다."), true);
+      if (!res.ok) return onToast?.(d.error || t("저장에 실패했습니다."), true);
       setSaved({ id: d.id, status });
       onChanged?.();
       onToast?.(

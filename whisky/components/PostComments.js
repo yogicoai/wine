@@ -3,7 +3,7 @@
 // 댓글 — 목록 · 달기(회원) · 내 댓글 지우기. 글 화면 아래.
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { AVATARS, authHeader, getMember } from "@/whisky/lib/member";
+import { AVATARS, loadMember, loginHref } from "@/whisky/lib/member";
 import { ago } from "@/whisky/lib/board";
 
 export default function PostComments({ id, initial = [] }) {
@@ -14,15 +14,16 @@ export default function PostComments({ id, initial = [] }) {
   const [msg, setMsg] = useState("");
 
   useEffect(() => {
-    const m = getMember();
-    setMember(m);
-    if (m) fetch(`/api/board/${id}/comments`, { headers: authHeader() }).then((r) => r.json()).then((r) => r.items && setItems(r.items)).catch(() => {});
+    loadMember().then((m) => {
+      setMember(m);
+      if (m) fetch(`/api/board/${id}/comments`).then((r) => r.json()).then((r) => r.items && setItems(r.items)).catch(() => {});
+    });
   }, [id]);
 
   async function send() {
     setBusy(true);
     setMsg("");
-    const res = await fetch(`/api/board/${id}/comments`, { method: "POST", headers: { "content-type": "application/json", ...authHeader() }, body: JSON.stringify({ text }) });
+    const res = await fetch(`/api/board/${id}/comments`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text }) });
     const r = await res.json().catch(() => ({}));
     if (res.ok) {
       setItems((l) => [...l, r.comment]);
@@ -33,7 +34,7 @@ export default function PostComments({ id, initial = [] }) {
 
   async function remove(cid) {
     if (!confirm("이 댓글을 지울까요?")) return;
-    const res = await fetch(`/api/board/${id}/comments?cid=${cid}`, { method: "DELETE", headers: authHeader() });
+    const res = await fetch(`/api/board/${id}/comments?cid=${cid}`, { method: "DELETE" });
     if (res.ok) setItems((l) => l.filter((c) => c.id !== cid));
   }
 
@@ -61,7 +62,7 @@ export default function PostComments({ id, initial = [] }) {
           <button type="button" className="btn-primary" disabled={!text.trim() || busy} onClick={send}>등록</button>
         </div>
       ) : (
-        <p className="note"><Link href="/login">시작하기</Link>를 하면 댓글을 달 수 있어요.</p>
+        <p className="note"><Link href={loginHref(`/board/${id}`)}>로그인</Link>하면 댓글을 달 수 있어요.</p>
       )}
       {msg && <p className="note warn">{msg}</p>}
     </section>

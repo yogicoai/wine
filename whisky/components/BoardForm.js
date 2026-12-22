@@ -1,13 +1,13 @@
 "use client";
 
 // 레시피 올리기 — 사진(0~3장, 브라우저에서 줄여 보낸다) · 제목 · 위스키(검색해서 고르거나 직접 쓰기) · 재료와 양(첫 줄 위스키) · 맛 · 한마디 · 만드는 법.
-// 회원만 올린다(기기 열쇠). 비율은 위스키와 같은 단위인 재료로 바로 계산해 보여 준다(lib/board.js ratioLine).
+// 회원만 올린다. 비율은 위스키와 같은 단위인 재료로 바로 계산해 보여 준다(lib/board.js ratioLine).
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Icon from "./Icon";
-import { getMember, authHeader } from "@/whisky/lib/member";
+import { loadMember, loginHref } from "@/whisky/lib/member";
 import { BOARD, UNITS, PART_HINTS, ratioLine } from "@/whisky/lib/board";
 import { MOODS } from "@/whisky/lib/look";
 
@@ -41,7 +41,7 @@ export default function BoardForm() {
   const [error, setError] = useState("");
   const fileRef = useRef(null);
 
-  useEffect(() => setMember(getMember()), []);
+  useEffect(() => void loadMember().then(setMember), []);
 
   // 위스키 검색 — 고른 뒤 이름을 고치면 다시 찾는다
   useEffect(() => {
@@ -88,7 +88,7 @@ export default function BoardForm() {
       const form = new FormData();
       form.append("data", JSON.stringify(data));
       photos.forEach((p, i) => form.append("images", p.blob, `photo-${i + 1}.jpg`));
-      const res = await fetch("/api/board", { method: "POST", headers: authHeader(), body: form });
+      const res = await fetch("/api/board", { method: "POST", body: form });
       const r = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(r.error || "올리지 못했어요");
       router.replace(`/board/${r.post.id}`);
@@ -107,7 +107,7 @@ export default function BoardForm() {
         <div className="panel board-empty">
           <strong>회원만 올릴 수 있어요</strong>
           <p className="note">만 19세 확인을 거친 회원만 레시피를 올리고 좋아요를 누를 수 있어요.</p>
-          <Link href="/login" className="btn-primary">시작하기</Link>
+          <Link href={loginHref("/board/new")} className="btn-primary">로그인 · 가입하기</Link>
         </div>
       </main>
     );

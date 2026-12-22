@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { uploadImage, makeFilename, ftpConfigured } from "@/lib/ftp";
+import { SCAN_PREFIX, uploadImage, makeFilename, ftpConfigured } from "@/lib/ftp";
+import { BOTTLE } from "@/lib/appProfile";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -17,7 +18,7 @@ export async function POST(request) {
     const buffer = Buffer.from(base64, "base64");
     if (!buffer.length) return NextResponse.json({ error: "빈 이미지" }, { status: 400 });
 
-    const url = await uploadImage(buffer, makeFilename(prefix || "scan"));
+    const url = await uploadImage(buffer, makeFilename(BOTTLE ? SCAN_PREFIX : prefix || "scan"));
     return NextResponse.json({ url });
   } catch (err) {
     console.error("[upload]", err.message);

@@ -1,10 +1,10 @@
 "use client";
 
-// 글 아래 버튼 줄 — 좋아요(회원, 다시 누르면 취소) · 내 글이면 지우기. 내가 눌렀는지 · 내 글인지는 열쇠로 다시 읽어 안다.
+// 글 아래 버튼 줄 — 좋아요(회원, 다시 누르면 취소) · 내 글이면 지우기. 내가 눌렀는지 · 내 글인지는 로그인한 채로 다시 읽어 안다.
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Icon from "./Icon";
-import { authHeader, getMember } from "@/whisky/lib/member";
+import { signedIn } from "@/whisky/lib/member";
 
 export default function PostActions({ id, likes: initial }) {
   const router = useRouter();
@@ -14,22 +14,22 @@ export default function PostActions({ id, likes: initial }) {
   const [msg, setMsg] = useState("");
 
   useEffect(() => {
-    if (!getMember()) return;
-    fetch(`/api/board/${id}`, { headers: authHeader() })
+    if (!signedIn()) return;
+    fetch(`/api/board/${id}`)
       .then((r) => r.json())
       .then((r) => { if (r.post) { setLiked(r.post.liked); setMine(r.post.mine); setLikes(r.post.likes); } })
       .catch(() => {});
   }, [id]);
 
   async function like() {
-    if (!getMember()) return setMsg("좋아요는 회원만 누를 수 있어요");
-    const r = await fetch(`/api/board/${id}/like`, { method: "POST", headers: authHeader() }).then((x) => x.json()).catch(() => ({}));
+    if (!signedIn()) return setMsg("좋아요는 회원만 누를 수 있어요");
+    const r = await fetch(`/api/board/${id}/like`, { method: "POST" }).then((x) => x.json()).catch(() => ({}));
     if (r.likes !== undefined) { setLiked(r.liked); setLikes(r.likes); } else setMsg(r.error || "잠시 뒤 다시 해 주세요");
   }
 
   async function remove() {
     if (!confirm("이 레시피를 지울까요? 사진도 함께 지워져요.")) return;
-    const res = await fetch(`/api/board/${id}`, { method: "DELETE", headers: authHeader() });
+    const res = await fetch(`/api/board/${id}`, { method: "DELETE" });
     if (res.ok) router.replace("/board");
     else setMsg((await res.json().catch(() => ({}))).error || "지우지 못했어요");
   }
