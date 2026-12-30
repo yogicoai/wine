@@ -694,6 +694,8 @@ a.bt:active { transform: scale(0.98); }
 .field input:focus { border-color: rgba(197, 138, 69, 0.6); }
 .sheet-preview { display: flex; justify-content: center; margin-top: 16px; }
 .sheet-preview img { width: 52%; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 18px; background: var(--glass-fill); box-shadow: var(--shadow); }
+.sheet-kakao { width: 100%; margin-top: 16px; border: 0; cursor: pointer; }
+.sheet-kakao + .sheet-actions { margin-top: 8px; }
 .sheet-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
 
 .toast {

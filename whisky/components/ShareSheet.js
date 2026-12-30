@@ -11,6 +11,7 @@ import Icon from "./Icon";
 import { LIMITS, shareQuery } from "@/whisky/lib/share";
 import { getNick, setNick, upsertSaved, bumpStat } from "@/whisky/lib/saved";
 import { track } from "@/whisky/lib/track";
+import { kakaoShare, kakaoShareOn } from "@/whisky/lib/kakaoShare";
 
 /**
  * @param {object} props
@@ -82,6 +83,12 @@ export default function ShareSheet({ mix, save, initial, onClose }) {
     }
   }
 
+  async function sendKakao() {
+    keep();
+    const url = `${location.origin}/recipes/${mix.key}?${query}`;
+    if (!(await kakaoShare(url))) say("카카오톡을 열지 못했어요. 링크 보내기를 써 주세요");
+  }
+
   async function sendImage() {
     keep();
     try {
@@ -139,6 +146,11 @@ export default function ShareSheet({ mix, save, initial, onClose }) {
 
         <div className="sheet-preview">{preview && <img src={preview} alt="보낼 레시피 카드 미리보기" />}</div>
 
+        {kakaoShareOn() && (
+          <button className="auth-btn kakao sheet-kakao" onClick={sendKakao}>
+            <span>카카오톡으로 보내기</span>
+          </button>
+        )}
         <div className="sheet-actions">
           <button className="btn-ghost" onClick={sendImage}>
             <Icon name="image" size={18} />
