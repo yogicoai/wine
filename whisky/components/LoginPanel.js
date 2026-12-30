@@ -1,12 +1,13 @@
 "use client";
 
-// 로그인 단추 — 카카오 하나(2026-12-30 사용자 "카카오 로그인만 남기자"). 마치면 보던 화면(?next=)으로 돌아간다.
-// 카카오 로그인은 카카오톡 안의 브라우저에서도 되니, 구글 때처럼 바깥 브라우저로 여는 안내는 두지 않는다.
+// 로그인 단추 — 카카오 + Google(값이 있을 때만, 2026-12-30). 마치면 보던 화면(?next=)으로 돌아간다.
+// 카카오 로그인은 카카오톡 안의 브라우저에서도 된다. Google 단추는 그런 앱 안의 브라우저에서 숨는다(GoogleButton).
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { loadMember } from "@/whisky/lib/member";
 import KakaoButton from "./KakaoButton";
+import GoogleButton from "./GoogleButton";
 
 const WHY = {
   cancel: "로그인을 그만두셨어요. 다시 하려면 아래 단추를 눌러 주세요.",
@@ -31,6 +32,7 @@ export default function LoginPanel() {
       {at.why && <p className="note warn" role="status">{at.why}</p>}
       <div className="auth-buttons">
         <KakaoButton next={at.next} />
+        <GoogleButton next={at.next} />
       </div>
       <Link href="/" className="auth-skip">둘러보기만 할게요</Link>
     </>

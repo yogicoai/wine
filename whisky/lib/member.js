@@ -179,3 +179,10 @@ export const loginHref = (next) => `/login${next ? `?next=${encodeURIComponent(n
 /** 카카오 로그인을 바로 시작하는 주소 — 카카오톡 안의 브라우저에서도 된다 */
 export const kakaoHref = (next) => `/api/auth/kakao${next ? `?next=${encodeURIComponent(next)}` : ""}`;
 
+export const googleHref = (next) => `/api/auth/google${next ? `?next=${encodeURIComponent(next)}` : ""}`;
+
+/** 앱 안의 브라우저인가 — 구글은 이런 곳(카카오톡 · 인스타 · 네이버 앱 …)의 로그인을 막는다(403). 그곳에서는 구글 단추를 숨긴다 */
+export function insideApp(ua) {
+  return /KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|\bLine\/|DaumApps|; wv\)/i.test(ua || "");
+}
+

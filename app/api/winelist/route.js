@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { hasApiKey } from "@/lib/claude";
 import { readWineList, enrichWineList, sortByValue } from "@/lib/wineList";
 import { aiLimit } from "@/lib/aiLimit";
+import { meterAi } from "@/lib/aiMeter";
 import { scrubSource } from "@/lib/scrub";
 import { ESTIMATE_ONLY } from "@/lib/appProfile";
 import { recordWanted } from "@/lib/wanted";
@@ -26,6 +27,7 @@ export async function POST(request) {
     if (over) return NextResponse.json({ error: over }, { status: 429 });
 
     const { readable, items, usage, currency, currencyKnown } = await readWineList(image);
+    meterAi("menu", usage); // 실제 가격리스트(관리 화면)용
     console.log(
       `[winelist] ${usage.model} | in ${usage.inputTokens} / out ${usage.outputTokens} | ${items.length}개 판독`
     );

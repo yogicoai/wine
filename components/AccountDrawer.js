@@ -13,6 +13,7 @@ import { MULTILINGUAL } from "@/lib/features";
 import { BOTTLE, PRICE_BAND_ONLY } from "@/lib/appProfile";
 import { AVATARS, PROVIDERS, shortDate, signOut } from "@/whisky/lib/member";
 import KakaoButton from "@/whisky/components/KakaoButton";
+import GoogleButton from "@/whisky/components/GoogleButton";
 
 // 내 정보 — 보틀렌즈는 가입 전이면 카카오 단추를 둔다(위스키 서랍과 같은 KakaoButton). 회원은 위스키 쪽과 같은 사람이라 회원정보 화면(/account)도 하나다.
 //
@@ -144,6 +145,7 @@ export default function AccountDrawer({ open, member, onClose, onOpenCellar, onO
         {BOTTLE && !member && (
           <div className="acct-auth">
             <KakaoButton next={window.location.pathname + window.location.search} />
+            <GoogleButton next={window.location.pathname + window.location.search} />
           </div>
         )}
         {!BOTTLE && (

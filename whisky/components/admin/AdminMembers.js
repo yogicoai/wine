@@ -64,7 +64,7 @@ export default function AdminMembers() {
   return (
     <>
       <h1 className="admin-title">회원</h1>
-      <p className="admin-sub">카카오 로그인과 약관 동의(만 19세 이상 확인)를 지나야 회원이 돼요. 포트원 값을 넣으면 본인인증도 거쳐요. 이용 정지하면 공유방에 글·댓글·좋아요를 못 하고, 탈퇴 처리하면 회원정보와 셀러·기록, 공유방 글·댓글·좋아요를 지워요.</p>
+      <p className="admin-sub">카카오 · Google 로그인과 약관 동의(만 19세 이상 확인)를 지나야 회원이 돼요. 포트원 값을 넣으면 본인인증도 거쳐요. 이용 정지하면 공유방에 글·댓글·좋아요를 못 하고, 탈퇴 처리하면 회원정보와 셀러·기록, 공유방 글·댓글·좋아요를 지워요.</p>
       {data?.missing && data.missing.settings.length + data.missing.docs.length > 0 && (
         <div className="acard signup-closed" role="status">
           <h2>회원 가입은 아직 닫혀 있어요</h2>

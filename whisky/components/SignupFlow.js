@@ -1,6 +1,6 @@
 "use client";
 
-// 회원가입 — 카카오 로그인을 마친 사람이 약관 동의 → 만 19세 본인인증 → 프로필을 한 화면에서 넘긴다.
+// 회원가입 — 카카오 · Google 로그인을 마친 사람이 약관 동의 → 만 19세 본인인증 → 프로필을 한 화면에서 넘긴다.
 //
 // 지금 몇 단계인지는 서버가 안다(app/api/auth/signup). 휴대폰은 본인인증 때 화면째 넘어갔다가 이 주소로 되돌아오므로
 // (/signup?identityVerificationId=…), 열릴 때마다 서버에 물어 그 자리에서 잇는다.
@@ -174,7 +174,7 @@ export default function SignupFlow() {
       {step === "terms" && (
         <>
           <h1 className="display">약관에 동의해 주세요</h1>
-          <p className="lead">카카오 계정으로 가입해요.</p>
+          <p className="lead">{info.provider === "google" ? "Google" : "카카오"} 계정으로 가입해요.</p>
           <button className={`agree-all ${allOn ? "is-on" : ""}`} onClick={toggleAll} aria-pressed={allOn}>
             <span className="check"><Icon name="check" size={16} /></span>
             모두 동의해요
@@ -198,7 +198,7 @@ export default function SignupFlow() {
             ))}
           </ul>
           <dl className="consent">
-            <div><dt>받는 것</dt><dd>{info.identity ? "카카오 회원번호, 태어난 해, 같은 사람인지 확인하는 값, 닉네임과 취향" : "카카오 회원번호, 닉네임과 취향"}</dd></div>
+            <div><dt>받는 것</dt><dd>{info.provider === "google" ? "Google 계정 번호" : "카카오 회원번호"}{info.identity ? ", 태어난 해, 같은 사람인지 확인하는 값, 닉네임과 취향" : ", 닉네임과 취향"}</dd></div>
             <div><dt>쓰는 곳</dt><dd>{info.identity ? "로그인과 회원 확인, 만 19세 확인, 여러 번 가입 막기, 취향에 맞는 추천" : "로그인과 회원 확인, 취향에 맞는 추천"}</dd></div>
             <div><dt>보관</dt><dd>탈퇴할 때까지. 탈퇴하면 바로 지워요</dd></div>
           </dl>

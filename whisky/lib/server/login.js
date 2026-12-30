@@ -1,4 +1,4 @@
-// 로그인 창구 — 카카오 하나(2026-12-30 사용자 결정 "카카오 로그인만 남기자", 그 전엔 Google).
+// 로그인 창구 — 카카오(필수) + 구글(값이 있을 때만). 12-30 "카카오 로그인만 남기자" 뒤 같은 날 "구글 로그인까지도" 로 구글을 되살렸다.
 //
 // 카카오 로그인만으로는 나이를 알 수 없다. 가입은 카카오 로그인 → 약관 동의(만 19세 이상 확인 포함) → [본인인증] → 프로필.
 // 본인인증(identity.js, 건당 요금)은 포트원 값 셋이 있을 때만 하고, 없으면 약관의 "만 19세 이상입니다" 동의로 가입한다
@@ -6,6 +6,7 @@
 // 아래 값 둘과, 시행 중인 이용약관 · 개인정보처리방침이 다 있어야 문을 연다(없는 문서에 동의를 받을 수는 없다) —
 // 하나라도 비면 화면은 "준비 중"이고 서버도 받지 않는다. 값은 Vercel 환경 변수에만 둔다(docs/배포체크리스트.md "회원 가입 열기").
 
+import crypto from "node:crypto";
 import { env } from "../../../lib/env.js";
 import { secret } from "./session.js";
 import { liveVersions } from "./legal.js";
@@ -85,3 +86,63 @@ export async function kakaoFinish({ code, redirectUri }) {
   if (!me.ok || !who.id) throw new Error(`카카오 회원 정보 ${me.status}`);
   return { login: `kakao:${who.id}`, email: null };
 }
+
+export const googleReady = () => !!(env("GOOGLE_CLIENT_ID") && env("GOOGLE_CLIENT_SECRET"));
+
+export const googleCallbackUrl = (request) => `${originOf(request)}/api/auth/google/callback`;
+
+// ── 구글 — 2026-12-30 사용자 "구글 로그인까지도" 로 되살림. 값 둘(GOOGLE_CLIENT_ID · GOOGLE_CLIENT_SECRET)이 있을 때만 단추가 나온다(가입을 여는 조건은 카카오 그대로).
+//   받는 것은 구글 계정 번호(sub)뿐 — 이메일은 받지 않는다(scope openid).
+//   https://developers.google.com/identity/openid-connect/openid-connect
+
+const AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth";
+const TOKEN_URL = "https://oauth2.googleapis.com/token";
+const ISSUERS = ["https://accounts.google.com", "accounts.google.com"];
+
+/** 구글로 보낼 주소와, 돌아왔을 때 맞춰 볼 값(check — 쿠키에 담아 둔다) */
+export function googleStart(redirectUri) {
+  const check = { state: secret(), nonce: secret(), verifier: secret(48) };
+  const url = `${AUTH_URL}?${new URLSearchParams({
+    client_id: env("GOOGLE_CLIENT_ID"),
+    redirect_uri: redirectUri,
+    response_type: "code",
+    scope: "openid",
+    state: check.state,
+    nonce: check.nonce,
+    code_challenge: crypto.createHash("sha256").update(check.verifier).digest("base64url"),
+    code_challenge_method: "S256",
+    prompt: "select_account", // 계정이 여럿인 사람이 고를 수 있게
+  })}`;
+  return { url, check };
+}
+
+/** 구글이 준 코드를 계정 정보로 바꾼다 → { login: "google:<번호>", email }. 맞지 않으면 던진다 */
+export async function googleFinish({ code, redirectUri, check }) {
+  const res = await fetch(TOKEN_URL, {
+    method: "POST",
+    headers: { "content-type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      code,
+      client_id: env("GOOGLE_CLIENT_ID"),
+      client_secret: env("GOOGLE_CLIENT_SECRET"),
+      redirect_uri: redirectUri,
+      grant_type: "authorization_code",
+      code_verifier: check.verifier,
+    }),
+    signal: AbortSignal.timeout(8000),
+    cache: "no-store",
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(`구글 응답 ${res.status} ${data.error || ""}`);
+  return readIdToken(data.id_token, check.nonce);
+}
+
+/** 신분증(id_token) 읽기 — 구글 서버에서 https 로 바로 받은 것이라 서명은 다시 풀지 않고, 누구 앞으로 · 언제까지 · 이번 로그인의 것인지를 본다 */
+export function readIdToken(token, nonce) {
+  const c = JSON.parse(Buffer.from(String(token || "").split(".")[1] || "", "base64url").toString("utf8") || "{}");
+  if (!ISSUERS.includes(c.iss) || c.aud !== env("GOOGLE_CLIENT_ID") || !(c.exp * 1000 > Date.now()) || !nonce || c.nonce !== nonce || !c.sub) {
+    throw new Error("구글 신분증이 맞지 않음");
+  }
+  return { login: `google:${c.sub}`, email: null };
+}
+

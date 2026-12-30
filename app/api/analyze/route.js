@@ -6,6 +6,7 @@ import { linkBarcode, normalizeBarcode, isValidBarcode } from "@/lib/barcode";
 import { whiskyFor, whiskyFromHit, whiskyByName } from "@/lib/whiskyLink";
 import { outgoing } from "@/lib/scrub";
 import { aiLimit } from "@/lib/aiLimit";
+import { meterAi } from "@/lib/aiMeter";
 import { ESTIMATE_ONLY } from "@/lib/appProfile";
 import { DEMOS } from "@/lib/demos";
 
@@ -67,6 +68,7 @@ export async function POST(request) {
       try {
         identified = await identifyLabel(image);
         identifyUsage = identified.usage;
+        meterAi("identify", identifyUsage); // 실제 가격리스트(관리 화면)용 — 실제로 쓴 토큰과 모델
         if (identified.readable && identified.name && (identified.confidence ?? 0) >= 70) {
           // 한글 이름 그대로 → 라벨의 원어 이름 → 한글 이름 느슨하게 (lib/catalog.js resolveLabel, 2026-11-30).
           // 한글 표기가 DB 와 조금만 달라도(군트룸/군트럼) 본 분석으로 새거나 다른 술에 붙던 것을 원어 이름이 잡는다.
@@ -101,6 +103,7 @@ export async function POST(request) {
       image ? { image, web } : { name, web }
     );
 
+    meterAi("analyze", usage, model);
     console.log(
       `[analyze] ${model} | in ${usage.inputTokens} / out ${usage.outputTokens} | 검색 ${usage.webSearches}회 | API ${usage.apiCalls}콜`
     );

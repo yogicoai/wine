@@ -13,6 +13,7 @@ import { usePathname } from "next/navigation";
 import Icon from "./Icon";
 import { AVATARS, PROVIDERS, STRENGTHS, getMember, refreshMember, shortDate, signOut } from "@/whisky/lib/member";
 import KakaoButton from "./KakaoButton";
+import GoogleButton from "./GoogleButton";
 import { getBar, getSaved, getStats } from "@/whisky/lib/saved";
 
 const OPEN = "wl-account";
@@ -108,6 +109,7 @@ export default function AccountDrawer() {
             </div>
             <div className="acct-login">
               <KakaoButton next={path} />
+              <GoogleButton next={path} />
             </div>
           </>
         )}

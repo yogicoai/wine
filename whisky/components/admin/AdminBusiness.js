@@ -12,8 +12,9 @@ import LegalDocView from "../LegalDocView";
 import SiteFooterView from "../SiteFooterView";
 import { BUSINESS_FIELDS, LEGAL_KINDS, LEGAL_LIMITS, addDays, dotDate, fillDraft, infoText, kstToday, validateBusiness } from "@/whisky/lib/legal";
 import { LEGAL_DRAFTS } from "@/whisky/lib/legal-drafts";
+import AdminAiCost from "./AdminAiCost";
 
-const TABS = [{ key: "business", label: "사업자 정보" }, ...Object.entries(LEGAL_KINDS).map(([key, d]) => ({ key, label: d.title }))];
+const TABS = [{ key: "business", label: "사업자 정보" }, { key: "ai", label: "실제 가격리스트" }, ...Object.entries(LEGAL_KINDS).map(([key, d]) => ({ key, label: d.title }))];
 
 export default function AdminBusiness() {
   const [tab, setTab] = useState("business");
@@ -58,13 +59,15 @@ export default function AdminBusiness() {
         {TABS.map((t) => (
           <button key={t.key} type="button" role="tab" aria-selected={tab === t.key} className={tab === t.key ? "is-on" : ""} onClick={() => pick(t.key)}>
             {t.label}
-            {t.key !== "business" && !live[t.key] && <span className="adm-badge amber">준비 중</span>}
+            {LEGAL_KINDS[t.key] && !live[t.key] && <span className="adm-badge amber">준비 중</span>}
           </button>
         ))}
       </div>
 
       {!info ? (
         <div className="acard skeleton" />
+      ) : tab === "ai" ? (
+        <AdminAiCost />
       ) : tab === "business" ? (
         <BusinessForm data={info} live={live} onSaved={loadInfo} />
       ) : (
