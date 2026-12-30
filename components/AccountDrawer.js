@@ -12,9 +12,9 @@ import { APP_LOCALES } from "@/lib/appProfile";
 import { MULTILINGUAL } from "@/lib/features";
 import { BOTTLE, PRICE_BAND_ONLY } from "@/lib/appProfile";
 import { AVATARS, PROVIDERS, shortDate, signOut } from "@/whisky/lib/member";
-import GoogleButton from "@/whisky/components/GoogleButton";
+import KakaoButton from "@/whisky/components/KakaoButton";
 
-// 내 정보 — 보틀렌즈는 가입 전이면 구글 단추를 둔다(위스키 서랍과 같은 GoogleButton). 회원은 위스키 쪽과 같은 사람이라 회원정보 화면(/account)도 하나다.
+// 내 정보 — 보틀렌즈는 가입 전이면 카카오 단추를 둔다(위스키 서랍과 같은 KakaoButton). 회원은 위스키 쪽과 같은 사람이라 회원정보 화면(/account)도 하나다.
 //
 // 로그인이 없는 앱(와인 · 사케 …)은 "이 자리에 무엇이 들어갈지"만 세워 둔다.
 // 지금 보여 줄 수 있는 값(스캔 수·셀러·취향)은 실제 데이터로 채우고, 로그인이 있어야 가능한 것은 준비 중으로 표시한다.
@@ -143,7 +143,7 @@ export default function AccountDrawer({ open, member, onClose, onOpenCellar, onO
         {/* 가입 안내에 만 19세 문구는 두지 않는다(2026-12-22 사용자) — 처음 들어올 때의 물음 · 화면 맨 아래 · 가입 단계에서만 말한다 */}
         {BOTTLE && !member && (
           <div className="acct-auth">
-            <GoogleButton next={window.location.pathname + window.location.search} />
+            <KakaoButton next={window.location.pathname + window.location.search} />
           </div>
         )}
         {!BOTTLE && (

@@ -64,7 +64,7 @@ export default function AdminMembers() {
   return (
     <>
       <h1 className="admin-title">회원</h1>
-      <p className="admin-sub">Google 로그인과 만 19세 본인인증을 모두 지나야 회원이 돼요. 이용 정지하면 공유방에 글·댓글·좋아요를 못 하고, 탈퇴 처리하면 회원정보와 셀러·기록, 공유방 글·댓글·좋아요를 지워요.</p>
+      <p className="admin-sub">카카오 로그인과 약관 동의(만 19세 이상 확인)를 지나야 회원이 돼요. 포트원 값을 넣으면 본인인증도 거쳐요. 이용 정지하면 공유방에 글·댓글·좋아요를 못 하고, 탈퇴 처리하면 회원정보와 셀러·기록, 공유방 글·댓글·좋아요를 지워요.</p>
       {data?.missing && data.missing.settings.length + data.missing.docs.length > 0 && (
         <div className="acard signup-closed" role="status">
           <h2>회원 가입은 아직 닫혀 있어요</h2>
@@ -82,6 +82,11 @@ export default function AdminMembers() {
             </>
           )}
         </div>
+      )}
+      {data?.missing && (
+        <p className="note">
+          만 19세 확인: {data.missing.identity ? "본인인증(포트원 · KG이니시스, 건당 요금)" : "약관의 만 19세 이상 동의만 — 본인인증은 포트원 값 셋(PORTONE_STORE_ID · PORTONE_CHANNEL_KEY · PORTONE_API_SECRET)을 넣으면 켜져요"}
+        </p>
       )}
 
       <div className="admin-tools">
@@ -126,7 +131,7 @@ export default function AdminMembers() {
                         </span>
                       </td>
                       <td>{PROVIDERS[m.provider]?.name} · {stamp(m.createdAt).slice(0, 10)}</td>
-                      <td>{m.verifiedBy === "demo" ? "시연용" : m.adultVerified ? "본인인증" : "-"}</td>
+                      <td>{m.verifiedBy === "demo" ? "시연용" : m.verifiedBy === "self" ? "동의만" : m.adultVerified ? "본인인증" : "-"}</td>
                       <td>{m.agreements?.marketing ? "동의" : "-"}</td>
                       <td className="num">{m.activity.save || 0} · {m.activity.send || 0} · {m.activity.made || 0}</td>
                       <td><span className={`badge ${m.status === "suspended" ? "stop" : "ok"}`}>{STATUS[m.status] || m.status}</span></td>
@@ -153,8 +158,8 @@ export default function AdminMembers() {
               <dt>상태</dt><dd><span className={`badge ${open.status === "suspended" ? "stop" : "ok"}`}>{STATUS[open.status]}</span></dd>
               <dt>가입 방법</dt><dd>{PROVIDERS[open.provider]?.name}{open.email ? ` · ${open.email}` : ""}</dd>
               <dt>가입일</dt><dd>{stamp(open.createdAt)}</dd>
-              <dt>태어난 해</dt><dd>{open.birthYear}</dd>
-              <dt>19세 확인</dt><dd>{open.verifiedBy === "demo" ? "시연용 — 태어난 해를 적기만 함" : open.adultVerified ? `본인인증 · ${stamp(open.verifiedAt)}` : "안 됨"}</dd>
+              <dt>태어난 해</dt><dd>{open.birthYear || "모름"}</dd>
+              <dt>19세 확인</dt><dd>{open.verifiedBy === "demo" ? "시연용 — 태어난 해를 적기만 함" : open.verifiedBy === "self" ? `약관에서 만 19세 이상이라고 동의 · ${stamp(open.verifiedAt)}(본인인증 안 함)` : open.adultVerified ? `본인인증 · ${stamp(open.verifiedAt)}` : "안 됨"}</dd>
               <dt>약관·개인정보</dt><dd>{stamp(open.agreements?.terms)}</dd>
               <dt>이벤트 알림</dt><dd>{open.agreements?.marketing ? `동의 · ${stamp(open.agreements.marketing)}` : "받지 않음"}</dd>
               <dt>좋아하는 맛</dt><dd>{open.taste?.moods?.join(" · ") || "-"}</dd>

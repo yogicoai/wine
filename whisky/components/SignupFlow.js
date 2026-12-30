@@ -1,6 +1,6 @@
 "use client";
 
-// 회원가입 — 구글 로그인을 마친 사람이 약관 동의 → 만 19세 본인인증 → 프로필을 한 화면에서 넘긴다.
+// 회원가입 — 카카오 로그인을 마친 사람이 약관 동의 → 만 19세 본인인증 → 프로필을 한 화면에서 넘긴다.
 //
 // 지금 몇 단계인지는 서버가 안다(app/api/auth/signup). 휴대폰은 본인인증 때 화면째 넘어갔다가 이 주소로 되돌아오므로
 // (/signup?identityVerificationId=…), 열릴 때마다 서버에 물어 그 자리에서 잇는다.
@@ -147,7 +147,9 @@ export default function SignupFlow() {
       </main>
     );
 
-  const at = STEPS.findIndex((s) => s.key === step);
+  // 본인인증을 하지 않을 때는 단계 줄에서 "19세 인증"을 뺀다(서버가 info.identity 로 알려 준다)
+  const steps = info?.identity === false ? STEPS.filter((s) => s.key !== "identity") : STEPS;
+  const at = steps.findIndex((s) => s.key === step);
   const next = {
     terms: { label: busy ? "잠시만요…" : "동의하고 계속하기", ok: requiredOk && !busy, go: () => run(async () => show(await agreeTerms(checked))) },
     identity: { label: busy ? "확인하는 중…" : ready || error ? "본인인증 하기" : "준비하는 중…", ok: !busy && (ready || !!error), go: verify },
@@ -162,17 +164,17 @@ export default function SignupFlow() {
 
       <div className="flow-top">
         <span className="flow-dots" aria-hidden="true">
-          {STEPS.map((s, i) => <i key={s.key} className={i <= at ? "on" : ""} />)}
+          {steps.map((s, i) => <i key={s.key} className={i <= at ? "on" : ""} />)}
         </span>
         <span className="flow-step">
-          {at + 1}/{STEPS.length} · {STEPS[at].label}
+          {at + 1}/{steps.length} · {steps[at].label}
         </span>
       </div>
 
       {step === "terms" && (
         <>
           <h1 className="display">약관에 동의해 주세요</h1>
-          <p className="lead">{info.email ? `${info.email} 계정으로 가입해요.` : "Google 계정으로 가입해요."}</p>
+          <p className="lead">카카오 계정으로 가입해요.</p>
           <button className={`agree-all ${allOn ? "is-on" : ""}`} onClick={toggleAll} aria-pressed={allOn}>
             <span className="check"><Icon name="check" size={16} /></span>
             모두 동의해요
@@ -196,8 +198,8 @@ export default function SignupFlow() {
             ))}
           </ul>
           <dl className="consent">
-            <div><dt>받는 것</dt><dd>Google 계정 번호와 이메일, 태어난 해, 같은 사람인지 확인하는 값, 닉네임과 취향</dd></div>
-            <div><dt>쓰는 곳</dt><dd>로그인과 회원 확인, 만 19세 확인, 여러 번 가입 막기, 취향에 맞는 추천</dd></div>
+            <div><dt>받는 것</dt><dd>{info.identity ? "카카오 회원번호, 태어난 해, 같은 사람인지 확인하는 값, 닉네임과 취향" : "카카오 회원번호, 닉네임과 취향"}</dd></div>
+            <div><dt>쓰는 곳</dt><dd>{info.identity ? "로그인과 회원 확인, 만 19세 확인, 여러 번 가입 막기, 취향에 맞는 추천" : "로그인과 회원 확인, 취향에 맞는 추천"}</dd></div>
             <div><dt>보관</dt><dd>탈퇴할 때까지. 탈퇴하면 바로 지워요</dd></div>
           </dl>
           <p className="note dim">동의하지 않아도 되지만, 그러면 가입할 수 없어요. 자세한 내용은 "보기"를 눌러 주세요.</p>

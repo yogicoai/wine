@@ -1,8 +1,8 @@
 // 로그인 · 가입의 첫 화면 — 와인 · 사케 · 위스키 어디서 오든 여기로 온다.
 //
-// 지금 여는 것은 Google 하나다. 카카오는 카카오 심사가 끝나면 더한다(2026-12-21 클라이언트 결정).
+// 로그인은 카카오 하나(2026-12-30 사용자 결정).
 // 처음 온 사람은 로그인한 뒤 약관 동의 → 만 19세 본인인증 → 프로필(/signup)을 지나야 회원이 된다.
-// 구글 · 본인인증 값이나 게시한 약관이 없으면(docs/배포체크리스트.md "회원 가입 열기") 단추 대신 "준비 중"을 보인다.
+// 카카오 · 본인인증 값이나 게시한 약관이 없으면(docs/배포체크리스트.md "회원 가입 열기") 단추 대신 "준비 중"을 보인다.
 
 import Link from "next/link";
 import BackButton from "@/whisky/components/BackButton";
@@ -32,7 +32,6 @@ export default async function LoginPage() {
       {open ? (
         <>
           <LoginPanel />
-          <p className="note dim center">카카오 로그인은 준비하고 있어요.</p>
         </>
       ) : (
         <div className="panel board-empty">

@@ -1,15 +1,17 @@
-// 가입하는 중인 사람(signups 컬렉션) — 구글 로그인은 마쳤지만 아직 회원이 아닌 상태. 두 시간 뒤 저절로 지워진다.
+// 가입하는 중인 사람(signups 컬렉션) — 카카오 로그인은 마쳤지만 아직 회원이 아닌 상태. 두 시간 뒤 저절로 지워진다.
 //
 // 순서는 서버가 지킨다: 약관 동의(saveAgreements) → 만 19세 본인인증(confirmIdentity) → 프로필(members.js createMember).
+// 본인인증을 하지 않을 때(login.js identityOn 이 거짓)는 약관의 "만 19세 이상입니다" 동의가 확인을 대신한다 — verified.by "self".
 // 화면이 건너뛰어 불러도 앞 단계가 없으면 받지 않는다. 인증 번호도 서버가 정해, 남의 인증 결과를 가져다 쓸 수 없다.
 //
-// { _id(쿠키 열쇠의 해시), login("google:<번호>"), provider, email, next(끝난 뒤 갈 화면), agreements, consentVersions,
+// { _id(쿠키 열쇠의 해시), login("kakao:<회원번호>"), provider, email, next(끝난 뒤 갈 화면), agreements, consentVersions,
 //   identity{id}, tries, verified{birthYear, ciHash, at}, createdAt, expiresAt }
 
 import crypto from "node:crypto";
 import { getDb } from "./db.js";
 import { COOKIE, hash, putCookie, readCookie, secret, signIn } from "./session.js";
 import { identityRequest, readIdentity } from "./identity.js";
+import { identityOn } from "./login.js";
 import { InputError, consentVersions, linkLogin, memberByCi } from "./members.js";
 import { AGREEMENTS, isAdultYear } from "../member.js";
 import { GUEST_COOKIE, guestIdOf, moveRecords } from "../../../lib/records.js";
@@ -79,6 +81,7 @@ export function signupView(doc) {
     provider: doc.provider,
     email: doc.email,
     agreements: Object.fromEntries(AGREEMENTS.map((a) => [a.key, !!doc.agreements?.[a.key]])),
+    identity: identityOn(), // 화면이 단계 줄에 "19세 인증"을 넣을지
     ...(step === "identity" ? { request: identityRequest(doc.identity.id) } : {}),
   };
 }
@@ -92,7 +95,11 @@ export async function saveAgreements(doc, input) {
   const set = {
     agreements: Object.fromEntries(AGREEMENTS.map((a) => [a.key, input[a.key] ? now : null])),
     consentVersions: await consentVersions(),
-    ...(doc.verified ? {} : { identity: { id: `bl-${crypto.randomUUID()}` }, tries: doc.tries + 1 }),
+    ...(doc.verified
+      ? {}
+      : identityOn()
+        ? { identity: { id: `bl-${crypto.randomUUID()}` }, tries: doc.tries + 1 }
+        : { verified: { birthYear: null, ciHash: null, at: now, by: "self" } }), // 본인인증 없이 — 만 19세 동의가 확인
   };
   await (await signups()).updateOne({ _id: doc._id }, { $set: set });
   return { ...doc, ...set };
@@ -112,6 +119,7 @@ const NOT_YET = {
 export async function confirmIdentity(doc) {
   if (doc.verified) return { doc };
   if (!doc.agreements || !doc.identity) throw new InputError("약관 동의부터 해 주세요");
+  if (!identityOn()) throw new InputError("지금은 본인인증을 하지 않아요. 처음부터 다시 로그인해 주세요");
   const r = await readIdentity(doc.identity.id);
   if (!r.ok) throw new InputError(NOT_YET[r.why]);
   if (!isAdultYear(r.birthYear)) {

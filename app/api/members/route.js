@@ -1,5 +1,5 @@
 // 가입 마치기 — 프로필(닉네임 · 색 · 취향)을 받아 회원을 만들고 로그인시킨다.
-// 구글 로그인 · 약관 동의 · 만 19세 본인인증을 마친 사람만(가입하는 중 쿠키로 안다) — whisky/lib/server/signups.js.
+// 카카오 로그인 · 약관 동의 · 만 19세 본인인증을 마친 사람만(가입하는 중 쿠키로 안다) — whisky/lib/server/signups.js.
 
 import { NextResponse } from "next/server";
 import { createMember, publicMember, InputError } from "@/whisky/lib/server/members";

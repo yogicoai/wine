@@ -777,7 +777,7 @@ button.bt:active { transform: scale(0.98); }
   [data-ui="light"] .site-footer { padding: 28px 0 6px; border-radius: 0; background: none; border-image-source: linear-gradient(var(--tile), var(--tile)); border-image-slice: 0 fill; border-image-outset: 0 100vmax 100vmax; }
 }
 
-/* 서랍의 구글 단추 — 위스키 쪽 .auth-btn 과 같은 모양(구글 규정: 흰 바탕 · #747775 선 · #1f1f1f 글자 · 원래 색 로고) */
+/* 서랍의 카카오 단추 — 위스키 쪽 .auth-btn 과 같은 모양(카카오 디자인 가이드: 바탕 #FEE500 · 글자 85% 검정) */
 [data-ui="light"] .auth-btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 54px; border-radius: 999px; font: 600 16px var(--font-b); letter-spacing: -0.02em; text-decoration: none; }
-[data-ui="light"] .auth-btn.google { background: #ffffff; color: #1f1f1f; box-shadow: inset 0 0 0 1px #747775; }
-[data-ui="light"] .auth-btn.google:active { background: #f7f7f7; }
+[data-ui="light"] .auth-btn.kakao { background: #fee500; color: rgba(0, 0, 0, 0.85); }
+[data-ui="light"] .auth-btn.kakao:active { background: #f2d900; }

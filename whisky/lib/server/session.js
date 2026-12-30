@@ -9,7 +9,7 @@
 import crypto from "node:crypto";
 import { getDb } from "./db.js";
 
-export const COOKIE = { session: "bl_session", mark: "bl_in", signup: "bl_signup", google: "bl_google" };
+export const COOKIE = { session: "bl_session", mark: "bl_in", signup: "bl_signup", kakao: "bl_kakao" };
 
 const DAYS = 180;
 const HOUR = 3600e3;

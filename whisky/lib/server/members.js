@@ -1,6 +1,6 @@
 // 회원 — 서버 저장(members 컬렉션). 칸 정의는 whisky/member-data.md.
 //
-// 회원은 구글 로그인 → 약관 동의 → 만 19세 본인인증을 모두 지난 사람만 된다(signups.js). 로그인 상태는 쿠키 세션이다(session.js).
+// 회원은 카카오 로그인 → 약관 동의 → 만 19세 본인인증을 모두 지난 사람만 된다(signups.js). 로그인 상태는 쿠키 세션이다(session.js).
 // 한 사람은 회원 하나 — 로그인 계정(logins)도, 본인인증이 준 중복 가입 확인값(ciHash)도 두 회원에 걸리지 않게 색인으로 막는다.
 // 상태: active(이용 중) · suspended(어드민이 이용 정지). 탈퇴하면 문서를 지운다(개인정보를 남기지 않는다).
 // 2026-12-21 전의 시연용 회원(verifiedBy "demo")은 태어난 해를 적기만 한 것이라 로그인할 길이 없다 — 관리 화면에서만 보인다.
@@ -63,7 +63,7 @@ function profile(input) {
 }
 
 /**
- * 회원 만들기 — 약관 동의와 본인인증을 마친 가입 기록(signups.js)에서만. 나이 · 동의는 화면이 보낸 값이 아니라 그 기록의 것을 쓴다.
+ * 회원 만들기 — 약관 동의와 (하는 때면) 본인인증을 마친 가입 기록(signups.js)에서만. 나이 · 동의는 화면이 보낸 값이 아니라 그 기록의 것을 쓴다.
  * @param {object} signup 가입하는 중인 기록
  * @param {{nickname: string, avatar?: string, taste?: object}} input
  */
@@ -76,9 +76,9 @@ export async function createMember(signup, input) {
     logins: [signup.login],
     email: signup.email || null,
     ...profile({ nickname: input.nickname ?? "", avatar: input.avatar || "highball", taste: input.taste || {} }),
-    birthYear: signup.verified.birthYear,
+    birthYear: signup.verified.birthYear, // 본인인증 없이 가입하면 null
     adultVerified: true,
-    verifiedBy: "identity",
+    verifiedBy: signup.verified.by === "self" ? "self" : "identity", // self = 약관의 만 19세 이상 동의만(2026-12-30~)
     verifiedAt: signup.verified.at,
     ...(signup.verified.ciHash ? { ciHash: signup.verified.ciHash } : {}),
     agreements: signup.agreements,

@@ -3,12 +3,12 @@
 // 회원정보는 서버(whiskylens.members, app/api/members)에 둔다. 로그인 상태는 화면이 읽을 수 없는 쿠키라(whisky/lib/server/session.js)
 // 요청에 저절로 붙는다. 화면은 "로그인했다"는 표시 쿠키(bl_in)만 보고 서버에 물을지 정한다.
 // 화면이 빨리 뜨게 회원정보의 사본을 기기에도 둔다(getMember) — 서버와 다르면 서버가 맞다(refreshMember).
-// 가입 순서는 구글 로그인 → 약관 동의 → 만 19세 본인인증 → 프로필(components/SignupFlow.js). 칸의 뜻은 whisky/member-data.md.
+// 가입 순서는 카카오 로그인 → 약관 동의 → 만 19세 본인인증 → 프로필(components/SignupFlow.js). 칸의 뜻은 whisky/member-data.md.
 // 상수와 isAdultYear 는 서버(lib/server/members.js · signups.js)도 같이 쓴다.
 
 const KEY = "wl.member";
 
-/** 가입 방법 — 지금 여는 것은 Google 하나다. 카카오는 카카오 심사가 끝나면 더한다. 나머지는 시연 때 가입한 회원을 부르는 이름 */
+/** 가입 방법 — 지금 여는 것은 카카오 하나다(2026-12-30). 나머지는 그 전에 가입한 회원을 부르는 이름 */
 export const PROVIDERS = {
   kakao: { name: "카카오" },
   naver: { name: "네이버" },
@@ -176,11 +176,6 @@ export async function withdraw() {
 /** 로그인 화면 주소 — 마치면 보던 화면으로 돌아온다 */
 export const loginHref = (next) => `/login${next ? `?next=${encodeURIComponent(next)}` : ""}`;
 
-/** 구글 로그인을 바로 시작하는 주소 — 가입이 아직 닫혀 있으면 서버가 /login(준비 중)으로 돌려보낸다 */
-export const googleHref = (next) => `/api/auth/google${next ? `?next=${encodeURIComponent(next)}` : ""}`;
+/** 카카오 로그인을 바로 시작하는 주소 — 카카오톡 안의 브라우저에서도 된다 */
+export const kakaoHref = (next) => `/api/auth/kakao${next ? `?next=${encodeURIComponent(next)}` : ""}`;
 
-/** 앱 안의 브라우저인가 — "kakao"(바깥으로 여는 주소가 따로 있다) · "app"(그 밖) · null. 구글은 이런 곳의 로그인을 막는다(403) */
-export function insideApp(ua) {
-  if (/KAKAOTALK/i.test(ua)) return "kakao";
-  return /NAVER\(inapp|Instagram|FBAN|FBAV|\bLine\/|DaumApps|; wv\)/i.test(ua) ? "app" : null;
-}

@@ -5,14 +5,14 @@
 // wine 에만 있는 칸(언어 고르기 · 술 준비 타이머 · 스캔 수 · 구독)은 이 앱에 없는 기능이라 뺐다.
 //
 // 앱에 하나만 둔다(app/layout.js). 여는 곳은 어디든 openAccount() — 홈 오른쪽 위 프로필 단추, PC 위쪽 메뉴 끝의 프로필 단추.
-// 가입 전에는 구글 단추(GoogleButton)를 둔다 — 와인 · 사케 쪽 서랍 components/AccountDrawer.js 와 같다. 마치면 보던 화면으로 돌아온다.
+// 가입 전에는 카카오 단추(KakaoButton)를 둔다 — 와인 · 사케 쪽 서랍 components/AccountDrawer.js 와 같다. 마치면 보던 화면으로 돌아온다.
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Icon from "./Icon";
 import { AVATARS, PROVIDERS, STRENGTHS, getMember, refreshMember, shortDate, signOut } from "@/whisky/lib/member";
-import GoogleButton from "./GoogleButton";
+import KakaoButton from "./KakaoButton";
 import { getBar, getSaved, getStats } from "@/whisky/lib/saved";
 
 const OPEN = "wl-account";
@@ -107,7 +107,7 @@ export default function AccountDrawer() {
               </span>
             </div>
             <div className="acct-login">
-              <GoogleButton next={path} />
+              <KakaoButton next={path} />
             </div>
           </>
         )}

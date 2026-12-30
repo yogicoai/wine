@@ -99,7 +99,7 @@ export default function AccountClient() {
           <strong>{member.nickname}</strong>
           <span className="profile-meta">{PROVIDERS[member.provider]?.name}로 가입 · {shortDate(member.createdAt)}</span>
           <span className="profile-meta">
-            만 19세 인증 {member.adultVerified ? `완료 · ${shortDate(member.verifiedAt)}` : "전"}
+            {member.verifiedBy === "self" ? `만 19세 이상 확인(약관 동의) · ${shortDate(member.verifiedAt)}` : `만 19세 인증 ${member.adultVerified ? `완료 · ${shortDate(member.verifiedAt)}` : "전"}`}
           </span>
         </span>
       </section>
